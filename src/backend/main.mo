@@ -127,11 +127,16 @@ actor {
   let accessControlState = AccessControl.initState();
   include MixinAuthorization(accessControlState);
 
+  // Centralized authorization helper - makes #user requirement the default
+  func requireUserRole(caller : Principal) : () {
+    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
+      Runtime.trap("Unauthorized: Login required for this action");
+    };
+  };
+
   // User Profile Management
   public query ({ caller }) func getCallerUserProfile() : async ?UserProfile {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
-      Runtime.trap("Unauthorized: Only users can view profiles");
-    };
+    requireUserRole(caller);
     userProfiles.get(caller);
   };
 
@@ -143,17 +148,13 @@ actor {
   };
 
   public shared ({ caller }) func saveCallerUserProfile(profile : UserProfile) : async () {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
-      Runtime.trap("Unauthorized: Only users can save profiles");
-    };
+    requireUserRole(caller);
     userProfiles.add(caller, profile);
   };
 
-  // Category CRUD - Admin only
+  // Category CRUD - User permissions
   public shared ({ caller }) func createCategory(name : Text) : async Nat {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can create categories");
-    };
+    requireUserRole(caller);
     let id = nextCategoryId;
     let category = { id; name };
     categories.add(id, category);
@@ -162,9 +163,7 @@ actor {
   };
 
   public shared ({ caller }) func updateCategory(id : Nat, name : Text) : async () {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can update categories");
-    };
+    requireUserRole(caller);
     switch (categories.get(id)) {
       case (?_) {
         let category = { id; name };
@@ -175,13 +174,11 @@ actor {
   };
 
   public shared ({ caller }) func deleteCategory(id : Nat) : async () {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can delete categories");
-    };
+    requireUserRole(caller);
     categories.remove(id);
   };
 
-  // Product CRUD - Admin only
+  // Product CRUD - User permissions
   public shared ({ caller }) func createProduct(
     name : Text,
     categoryId : Nat,
@@ -189,9 +186,7 @@ actor {
     sellingPrice : Nat,
     supplier : ?Text,
   ) : async Nat {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can create products");
-    };
+    requireUserRole(caller);
     let id = nextProductId;
     let product = {
       id;
@@ -216,9 +211,7 @@ actor {
     sellingPrice : Nat,
     supplier : ?Text,
   ) : async () {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can update products");
-    };
+    requireUserRole(caller);
     switch (products.get(id)) {
       case (?product) {
         let updatedProduct = {
@@ -238,17 +231,13 @@ actor {
   };
 
   public shared ({ caller }) func deleteProduct(id : Nat) : async () {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can delete products");
-    };
+    requireUserRole(caller);
     products.remove(id);
   };
 
-  // Add Stock - Admin only
+  // Add Stock - User permissions
   public shared ({ caller }) func addStock(productId : Nat, quantity : Nat) : async () {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can add stock");
-    };
+    requireUserRole(caller);
     switch (products.get(productId)) {
       case (?product) {
         let updatedProduct = {
@@ -267,15 +256,13 @@ actor {
     };
   };
 
-  // Record Sale - Admin only (financial transaction)
+  // Record Sale - User permissions
   public shared ({ caller }) func recordSale(
     items : [(Nat, Nat)],
     paymentMode : PaymentMode,
     customerId : ?Nat,
   ) : async Nat {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can record sales");
-    };
+    requireUserRole(caller);
     let saleItems = List.empty<SaleItem>();
     var totalAmount = 0;
 
@@ -363,11 +350,9 @@ actor {
     sale.id;
   };
 
-  // Record Partial Payment - Admin only (financial transaction)
+  // Record Partial Payment - User permissions
   public shared ({ caller }) func recordPartialPayment(saleId : Nat, amount : Nat) : async () {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can record payments");
-    };
+    requireUserRole(caller);
     switch (sales.get(saleId)) {
       case (?sale) {
         let payment = {
@@ -422,11 +407,9 @@ actor {
     };
   };
 
-  // Customer CRUD - Admin only
+  // Customer CRUD - User permissions
   public shared ({ caller }) func createCustomer(name : Text, phone : ?Text) : async Nat {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can create customers");
-    };
+    requireUserRole(caller);
     let id = nextCustomerId;
     let customer = {
       id;
@@ -445,9 +428,7 @@ actor {
   };
 
   public shared ({ caller }) func updateCustomer(id : Nat, name : Text, phone : ?Text) : async () {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can update customers");
-    };
+    requireUserRole(caller);
     switch (customers.get(id)) {
       case (?customer) {
         let updatedCustomer = {
@@ -468,24 +449,18 @@ actor {
   };
 
   public shared ({ caller }) func deleteCustomer(id : Nat) : async () {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #admin))) {
-      Runtime.trap("Unauthorized: Only admins can delete customers");
-    };
+    requireUserRole(caller);
     customers.remove(id);
   };
 
   // Query functions - User level access (read-only)
   public query ({ caller }) func getCategories() : async [Category] {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
-      Runtime.trap("Unauthorized: Only users can view categories");
-    };
+    requireUserRole(caller);
     categories.values().toArray();
   };
 
   public query ({ caller }) func getProductsByCategory(categoryId : Nat) : async [ProductView] {
-    if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
-      Runtime.trap("Unauthorized: Only users can view products");
-    };
+    requireUserRole(caller);
     let filteredProducts = products.values().toArray().filter(
       func(product) { product.categoryId == categoryId }
     );

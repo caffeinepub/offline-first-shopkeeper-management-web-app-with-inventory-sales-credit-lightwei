@@ -1,5 +1,5 @@
 {
-  "frontend/src/App.tsx": "Main application component with TanStack Router setup, authentication flow, profile setup modal, responsive navigation with mobile menu, and layout structure including header, footer with attribution, and sync status bar.",
+  "frontend/src/App.tsx": "Main application component with TanStack Router setup, authentication flow, profile setup modal (now saving with 'user' role instead of 'admin'), responsive navigation with mobile menu, and layout structure including header, footer with attribution, and sync status bar.",
   "frontend/src/hooks/useQueries.ts": "React Query hooks for all backend operations including user profile management, category/product CRUD, stock management, sales recording, and customer management with proper error handling, cache invalidation, and a new useAllProducts hook that fetches products from all categories.",
   "frontend/src/components/SyncStatusBar.tsx": "Status bar component displaying online/offline status and last sync timestamp with visual indicators for network connectivity state.",
   "frontend/src/pages/DashboardPage.tsx": "Dashboard overview page showing key metrics (categories, sales, customers, low stock), quick action cards for common tasks, and inventory health summary.",

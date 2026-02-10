@@ -177,7 +177,7 @@ function ProfileSetup() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim()) {
-      saveProfile({ name: name.trim(), role: 'admin' });
+      saveProfile({ name: name.trim(), role: 'user' });
     }
   };
 
