@@ -5,9 +5,13 @@ import Time "mo:core/Time";
 import List "mo:core/List";
 import Principal "mo:core/Principal";
 import Runtime "mo:core/Runtime";
-import Array "mo:core/Array";
 import MixinAuthorization "authorization/MixinAuthorization";
 import AccessControl "authorization/access-control";
+import Iter "mo:core/Iter";
+import Array "mo:core/Array";
+import Int "mo:core/Int";
+
+
 
 actor {
   type Category = {
@@ -110,6 +114,19 @@ actor {
     role : Text;
   };
 
+  public type CategoryBreakdown = {
+    categoryId : Nat;
+    categoryName : Text;
+    totalAmount : Nat;
+    hourlyBreakdown : [(Nat, Nat)];
+  };
+
+  public type DashboardSalesMetrics = {
+    totalSales : Nat;
+    lastSaleTimestamp : ?Time.Time;
+    categoryBreakdown : [CategoryBreakdown];
+  };
+
   let categories = Map.empty<Nat, Category>();
   let products = Map.empty<Nat, Product>();
   let sales = Map.empty<Nat, Sale>();
@@ -123,18 +140,15 @@ actor {
   var nextSaleId = 1;
   var nextCustomerId = 1;
 
-  // Authorization
   let accessControlState = AccessControl.initState();
   include MixinAuthorization(accessControlState);
 
-  // Centralized authorization helper - makes #user requirement the default
   func requireUserRole(caller : Principal) : () {
     if (not (AccessControl.hasPermission(accessControlState, caller, #user))) {
       Runtime.trap("Unauthorized: Login required for this action");
     };
   };
 
-  // User Profile Management
   public query ({ caller }) func getCallerUserProfile() : async ?UserProfile {
     requireUserRole(caller);
     userProfiles.get(caller);
@@ -152,7 +166,6 @@ actor {
     userProfiles.add(caller, profile);
   };
 
-  // Category CRUD - User permissions
   public shared ({ caller }) func createCategory(name : Text) : async Nat {
     requireUserRole(caller);
     let id = nextCategoryId;
@@ -178,12 +191,12 @@ actor {
     categories.remove(id);
   };
 
-  // Product CRUD - User permissions
   public shared ({ caller }) func createProduct(
     name : Text,
     categoryId : Nat,
     costPrice : Nat,
     sellingPrice : Nat,
+    initialQuantity : Nat,
     supplier : ?Text,
   ) : async Nat {
     requireUserRole(caller);
@@ -194,7 +207,7 @@ actor {
       categoryId;
       costPrice;
       sellingPrice;
-      stockQuantity = 0;
+      stockQuantity = initialQuantity;
       purchaseDates = List.empty<Time.Time>();
       supplier;
     };
@@ -235,7 +248,6 @@ actor {
     products.remove(id);
   };
 
-  // Add Stock - User permissions
   public shared ({ caller }) func addStock(productId : Nat, quantity : Nat) : async () {
     requireUserRole(caller);
     switch (products.get(productId)) {
@@ -256,7 +268,6 @@ actor {
     };
   };
 
-  // Record Sale - User permissions
   public shared ({ caller }) func recordSale(
     items : [(Nat, Nat)],
     paymentMode : PaymentMode,
@@ -266,7 +277,6 @@ actor {
     let saleItems = List.empty<SaleItem>();
     var totalAmount = 0;
 
-    // Process items and update stock
     for ((productId, quantity) in items.values()) {
       switch (products.get(productId)) {
         case (?product) {
@@ -350,7 +360,6 @@ actor {
     sale.id;
   };
 
-  // Record Partial Payment - User permissions
   public shared ({ caller }) func recordPartialPayment(saleId : Nat, amount : Nat) : async () {
     requireUserRole(caller);
     switch (sales.get(saleId)) {
@@ -407,7 +416,6 @@ actor {
     };
   };
 
-  // Customer CRUD - User permissions
   public shared ({ caller }) func createCustomer(name : Text, phone : ?Text) : async Nat {
     requireUserRole(caller);
     let id = nextCustomerId;
@@ -453,7 +461,6 @@ actor {
     customers.remove(id);
   };
 
-  // Query functions - User level access (read-only)
   public query ({ caller }) func getCategories() : async [Category] {
     requireUserRole(caller);
     categories.values().toArray();
@@ -469,7 +476,6 @@ actor {
     );
   };
 
-  // Helper function (private)
   func getTotalPartialPaid(saleId : Nat) : Nat {
     let paymentsList = List.fromIter<CreditPayment>(creditPayments.values());
     var total = 0;
@@ -479,5 +485,90 @@ actor {
       };
     };
     total;
+  };
+
+  public query ({ caller }) func getDashboardSalesMetrics() : async DashboardSalesMetrics {
+    requireUserRole(caller);
+
+    if (sales.isEmpty()) {
+      return {
+        totalSales = 0;
+        lastSaleTimestamp = null;
+        categoryBreakdown = [];
+      };
+    };
+
+    let salesIter = sales.values();
+    let salesList = salesIter.toArray();
+    let sortedSales = salesList.sort(
+      func(a, b) { Int.compare(a.timestamp, b.timestamp) }
+    );
+    let oldestTimestamp = sortedSales[0].timestamp;
+
+    let totalSales = salesList.foldLeft(
+      0,
+      func(acc, sale) { acc + sale.totalAmount },
+    );
+    let lastSaleTimestamp = ?(salesList.foldLeft(
+      salesList[0].timestamp,
+      func(acc, sale) {
+        if (sale.timestamp > acc) { sale.timestamp } else { acc };
+      },
+    ));
+
+    let allCategories = categories.entries().toArray();
+
+    let categoryBreakdown = allCategories.map(
+      func((categoryId, category)) {
+        let (hourlyBreakdown, totalAmount) = calculateHourlyBreakdown(
+          categoryId,
+          oldestTimestamp,
+        );
+        {
+          categoryId;
+          categoryName = category.name;
+          totalAmount;
+          hourlyBreakdown;
+        };
+      }
+    );
+
+    {
+      totalSales;
+      lastSaleTimestamp;
+      categoryBreakdown;
+    };
+  };
+
+  func calculateHourlyBreakdown(categoryId : Nat, startTimestamp : Time.Time) : ([(Nat, Nat)], Nat) {
+    let salesIter = sales.values();
+    var totalAmount = 0;
+    let hourlyMap = Map.empty<Nat, Nat>();
+
+    for (sale in salesIter) {
+      let itemsIter = sale.items.values();
+      for (item in itemsIter) {
+        switch (products.get(item.productId)) {
+          case (?product) {
+            if (product.categoryId == categoryId) {
+              totalAmount += item.totalPrice;
+              let timeDiff = sale.timestamp - startTimestamp;
+              let hourIndex = if (timeDiff >= 0) {
+                let diffNat = Int.abs(timeDiff : Int) / (1_000_000_000 * 60 * 60);
+                diffNat;
+              } else { 0 };
+              let currentTotal = switch (hourlyMap.get(hourIndex)) {
+                case (?amount) { amount };
+                case (null) { 0 };
+              };
+              hourlyMap.add(hourIndex, currentTotal + item.totalPrice);
+            };
+          };
+          case (null) {};
+        };
+      };
+    };
+
+    (hourlyMap.toArray(), totalAmount);
   };
 };

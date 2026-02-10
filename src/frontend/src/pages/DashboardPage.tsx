@@ -1,10 +1,20 @@
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import { useGetCategories } from '../hooks/useQueries';
-import { Package, ShoppingCart, Users, TrendingUp, AlertTriangle } from 'lucide-react';
+import { useGetCategories, useGetDashboardSalesMetrics } from '../hooks/useQueries';
+import { Package, ShoppingCart, Users, TrendingUp, AlertTriangle, Clock } from 'lucide-react';
 import { Badge } from '../components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { formatCurrency, formatLastSaleTime } from '../utils/formatters';
+import CategoryHourlySalesChart from '../components/dashboard/CategoryHourlySalesChart';
 
 export default function DashboardPage() {
   const { data: categories = [] } = useGetCategories();
+  const { data: salesMetrics, isLoading: metricsLoading } = useGetDashboardSalesMetrics();
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+
+  const selectedCategoryBreakdown = salesMetrics?.categoryBreakdown.find(
+    cb => cb.categoryId.toString() === selectedCategoryId
+  ) || null;
 
   return (
     <div className="space-y-6">
@@ -27,23 +37,39 @@ export default function DashboardPage() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Today's Sales</CardTitle>
+            <CardTitle className="text-sm font-medium">Total Sales</CardTitle>
             <ShoppingCart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <p className="text-xs text-muted-foreground">Transactions today</p>
+            {metricsLoading ? (
+              <div className="text-2xl font-bold">Loading...</div>
+            ) : (
+              <>
+                <div className="text-2xl font-bold">
+                  {salesMetrics ? formatCurrency(salesMetrics.totalSales) : '₹0'}
+                </div>
+                <p className="text-xs text-muted-foreground">Total revenue</p>
+              </>
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Customers</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Last Sale</CardTitle>
+            <Clock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">0</div>
-            <p className="text-xs text-muted-foreground">With outstanding credit</p>
+            {metricsLoading ? (
+              <div className="text-sm">Loading...</div>
+            ) : (
+              <>
+                <div className="text-sm font-medium">
+                  {formatLastSaleTime(salesMetrics?.lastSaleTimestamp)}
+                </div>
+                <p className="text-xs text-muted-foreground">Most recent transaction</p>
+              </>
+            )}
           </CardContent>
         </Card>
 
@@ -117,6 +143,38 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Category Sales by Hour</CardTitle>
+          <div className="mt-4">
+            <Select
+              value={selectedCategoryId || ''}
+              onValueChange={(value) => setSelectedCategoryId(value || null)}
+            >
+              <SelectTrigger className="w-full md:w-[300px]">
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                {salesMetrics?.categoryBreakdown.map((cb) => (
+                  <SelectItem key={cb.categoryId.toString()} value={cb.categoryId.toString()}>
+                    {cb.categoryName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {metricsLoading ? (
+            <div className="flex items-center justify-center h-64 text-muted-foreground">
+              Loading chart data...
+            </div>
+          ) : (
+            <CategoryHourlySalesChart categoryBreakdown={selectedCategoryBreakdown} />
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

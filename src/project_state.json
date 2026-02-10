@@ -1,18 +1,51 @@
 {
   "schemaVersion": "1.0.0",
   "projectStateVersion": 3,
-  "summary": "Project to apply a global permission rule: any logged-in user can edit across products, new sale, customers, inventory, voice, export, docs, and all future modules.",
+  "summary": "Add voice command support: request microphone permission and enable a nav-bar Voice option that starts recording on click, using voice-to-text to attempt to populate all relevant form fields (from category through customer data).",
   "architectural_notes": [
-    "Authorization model decision: any authenticated (logged-in) user has edit permissions across all current and future modules."
+    "Voice command is initiated from a nav-bar 'Voice' option (no separate button); clicking it should request mic permission if needed and start recording immediately.",
+    "Voice-to-text should attempt to populate multiple form fields automatically based on recognized keywords/entities, not just the currently focused field."
   ],
   "known_issues": [],
   "isFixRequest": true,
   "existing_features": [
     {
-      "id": "feature-update-the-frontend-profile-setup-flow-to-stop-labeling-new-users-as-admin-in-the-saved-userprofile-since-edit-permissions-are-now-for-any-logged-in-user-and-ensure-user-facing-text-remains-accurate",
-      "title": "Update the frontend profile setup flow to stop labeling new users as 'admin' in the saved UserProfile (since edit permissions are now for any logged-in user), and ensure user-facing text remains accurate.",
+      "id": "feature-request-microphone-permission-and-handle-permission-denied-so-that-voice-commands-can-work-reliably-with-the-permission-request-initiated-on-first-app-use-and-or-first-use-of-the-voice-feature-browser-compatible-approach",
+      "title": "Request microphone permission (and handle permission denied) so that voice commands can work reliably, with the permission request initiated on first app use and/or first use of the Voice feature (browser-compatible approach).",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-existing-nav-bar-voice-option-so-that-clicking-it-starts-voice-listening-immediately-no-extra-start-button-required-and-takes-the-user-to-the-voice-screen-with-a-visible-listening-state",
+      "title": "Update the existing nav-bar \"Voice\" option so that clicking it starts voice listening immediately (no extra start button required) and takes the user to the Voice screen with a visible listening state.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-voice-to-text-capture-using-the-device-browser-speech-recognition-and-route-recognized-text-into-an-autofill-system-that-attempts-to-populate-relevant-fields-across-the-app-try-all-fields-covering-at-minimum-categories-products-new-sale-and-credit-sale-customer-fields",
+      "title": "Implement voice-to-text capture using the device/browser speech recognition and route recognized text into an autofill system that attempts to populate relevant fields across the app (\"try all fields\"), covering at minimum Categories, Products, New Sale, and credit-sale Customer fields.",
       "reqIds": [
         "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-refactor-the-existing-voicecommandpage-to-remove-the-dependency-on-a-manual-start-button-for-core-operation-while-keeping-a-clear-ui-for-status-listening-stopped-transcript-preview-and-a-way-to-stop-listening",
+      "title": "Refactor the existing VoiceCommandPage to remove the dependency on a manual start button for core operation, while keeping a clear UI for status (Listening/Stopped), transcript preview, and a way to stop listening.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-wire-voice-autofill-into-existing-form-components-pages-without-modifying-immutable-hook-files-using-safe-composition-e-g-a-new-voice-context-hook-and-per-page-registration-of-fill-targets-and-ensure-no-regressions-to-existing-crud-and-sale-recording-flows",
+      "title": "Wire voice autofill into existing form components/pages without modifying immutable hook files, using safe composition (e.g., a new Voice context/hook and per-page registration of fill targets) and ensure no regressions to existing CRUD and sale recording flows.",
+      "reqIds": [
+        "REQ-5"
       ],
       "version": 1
     }
@@ -20,28 +53,12 @@
   "new_feature_requests": [
     {
       "id": "AR-1",
-      "summary": "Apply 'any logged-in user can edit' permission rule across all modules (products, new sale, customers, inventory, voice, export, docs) and future modules",
+      "summary": "Implement nav-bar Voice option that requests microphone permission and starts recording on click; use voice-to-text to attempt to auto-fill all relevant fields (category through customer data).",
       "reqIds": [],
-      "status": "pending"
-    },
-    {
-      "id": "AR-2",
-      "summary": "Update backend authorization so that any authenticated user with #user permission (not only #admin) can perform all mutating actions across products, sales/new sale, customers, and inventory-related mutations (add stock, record sale, record partial payment).",
-      "reqIds": [
-        "REQ-1"
-      ],
-      "status": "pending"
-    },
-    {
-      "id": "AR-3",
-      "summary": "Refactor backend authorization checks to make the 'logged-in user required' rule the default for future modules by centralizing the #user requirement into a shared helper and using it consistently for all mutation endpoints.",
-      "reqIds": [
-        "REQ-2"
-      ],
       "status": "pending"
     }
   ],
-  "projectName": "Apply 'any logged-in user can edit' permission rule across all modules (including future modules)",
+  "projectName": "Enable nav-bar Voice option with mic permission and voice-to-text autofill across forms",
   "clarification_mode": "instant",
   "clarification_rounds": 0
 }

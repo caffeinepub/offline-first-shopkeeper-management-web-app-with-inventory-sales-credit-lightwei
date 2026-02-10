@@ -7,6 +7,12 @@ export interface None {
     __kind__: "None";
 }
 export type Option<T> = Some<T> | None;
+export interface CategoryBreakdown {
+    categoryId: bigint;
+    categoryName: string;
+    hourlyBreakdown: Array<[bigint, bigint]>;
+    totalAmount: bigint;
+}
 export type Time = bigint;
 export interface ProductView {
     id: bigint;
@@ -17,6 +23,11 @@ export interface ProductView {
     name: string;
     sellingPrice: bigint;
     costPrice: bigint;
+}
+export interface DashboardSalesMetrics {
+    categoryBreakdown: Array<CategoryBreakdown>;
+    totalSales: bigint;
+    lastSaleTimestamp?: Time;
 }
 export interface UserProfile {
     name: string;
@@ -41,13 +52,14 @@ export interface backendInterface {
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
     createCategory(name: string): Promise<bigint>;
     createCustomer(name: string, phone: string | null): Promise<bigint>;
-    createProduct(name: string, categoryId: bigint, costPrice: bigint, sellingPrice: bigint, supplier: string | null): Promise<bigint>;
+    createProduct(name: string, categoryId: bigint, costPrice: bigint, sellingPrice: bigint, initialQuantity: bigint, supplier: string | null): Promise<bigint>;
     deleteCategory(id: bigint): Promise<void>;
     deleteCustomer(id: bigint): Promise<void>;
     deleteProduct(id: bigint): Promise<void>;
     getCallerUserProfile(): Promise<UserProfile | null>;
     getCallerUserRole(): Promise<UserRole>;
     getCategories(): Promise<Array<Category>>;
+    getDashboardSalesMetrics(): Promise<DashboardSalesMetrics>;
     getProductsByCategory(categoryId: bigint): Promise<Array<ProductView>>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
     isCallerAdmin(): Promise<boolean>;

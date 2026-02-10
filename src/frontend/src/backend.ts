@@ -89,6 +89,12 @@ export class ExternalBlob {
         return this;
     }
 }
+export interface CategoryBreakdown {
+    categoryId: bigint;
+    categoryName: string;
+    hourlyBreakdown: Array<[bigint, bigint]>;
+    totalAmount: bigint;
+}
 export type Time = bigint;
 export interface ProductView {
     id: bigint;
@@ -99,6 +105,11 @@ export interface ProductView {
     name: string;
     sellingPrice: bigint;
     costPrice: bigint;
+}
+export interface DashboardSalesMetrics {
+    categoryBreakdown: Array<CategoryBreakdown>;
+    totalSales: bigint;
+    lastSaleTimestamp?: Time;
 }
 export interface UserProfile {
     name: string;
@@ -124,13 +135,14 @@ export interface backendInterface {
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
     createCategory(name: string): Promise<bigint>;
     createCustomer(name: string, phone: string | null): Promise<bigint>;
-    createProduct(name: string, categoryId: bigint, costPrice: bigint, sellingPrice: bigint, supplier: string | null): Promise<bigint>;
+    createProduct(name: string, categoryId: bigint, costPrice: bigint, sellingPrice: bigint, initialQuantity: bigint, supplier: string | null): Promise<bigint>;
     deleteCategory(id: bigint): Promise<void>;
     deleteCustomer(id: bigint): Promise<void>;
     deleteProduct(id: bigint): Promise<void>;
     getCallerUserProfile(): Promise<UserProfile | null>;
     getCallerUserRole(): Promise<UserRole>;
     getCategories(): Promise<Array<Category>>;
+    getDashboardSalesMetrics(): Promise<DashboardSalesMetrics>;
     getProductsByCategory(categoryId: bigint): Promise<Array<ProductView>>;
     getUserProfile(user: Principal): Promise<UserProfile | null>;
     isCallerAdmin(): Promise<boolean>;
@@ -141,7 +153,7 @@ export interface backendInterface {
     updateCustomer(id: bigint, name: string, phone: string | null): Promise<void>;
     updateProduct(id: bigint, name: string, categoryId: bigint, costPrice: bigint, sellingPrice: bigint, supplier: string | null): Promise<void>;
 }
-import type { PaymentMode as _PaymentMode, ProductView as _ProductView, Time as _Time, UserProfile as _UserProfile, UserRole as _UserRole } from "./declarations/backend.did.d.ts";
+import type { CategoryBreakdown as _CategoryBreakdown, DashboardSalesMetrics as _DashboardSalesMetrics, PaymentMode as _PaymentMode, ProductView as _ProductView, Time as _Time, UserProfile as _UserProfile, UserRole as _UserRole } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
     async _initializeAccessControlWithSecret(arg0: string): Promise<void> {
@@ -214,17 +226,17 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async createProduct(arg0: string, arg1: bigint, arg2: bigint, arg3: bigint, arg4: string | null): Promise<bigint> {
+    async createProduct(arg0: string, arg1: bigint, arg2: bigint, arg3: bigint, arg4: bigint, arg5: string | null): Promise<bigint> {
         if (this.processError) {
             try {
-                const result = await this.actor.createProduct(arg0, arg1, arg2, arg3, to_candid_opt_n3(this._uploadFile, this._downloadFile, arg4));
+                const result = await this.actor.createProduct(arg0, arg1, arg2, arg3, arg4, to_candid_opt_n3(this._uploadFile, this._downloadFile, arg5));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.createProduct(arg0, arg1, arg2, arg3, to_candid_opt_n3(this._uploadFile, this._downloadFile, arg4));
+            const result = await this.actor.createProduct(arg0, arg1, arg2, arg3, arg4, to_candid_opt_n3(this._uploadFile, this._downloadFile, arg5));
             return result;
         }
     }
@@ -312,18 +324,32 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async getDashboardSalesMetrics(): Promise<DashboardSalesMetrics> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getDashboardSalesMetrics();
+                return from_candid_DashboardSalesMetrics_n7(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getDashboardSalesMetrics();
+            return from_candid_DashboardSalesMetrics_n7(this._uploadFile, this._downloadFile, result);
+        }
+    }
     async getProductsByCategory(arg0: bigint): Promise<Array<ProductView>> {
         if (this.processError) {
             try {
                 const result = await this.actor.getProductsByCategory(arg0);
-                return from_candid_vec_n7(this._uploadFile, this._downloadFile, result);
+                return from_candid_vec_n10(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getProductsByCategory(arg0);
-            return from_candid_vec_n7(this._uploadFile, this._downloadFile, result);
+            return from_candid_vec_n10(this._uploadFile, this._downloadFile, result);
         }
     }
     async getUserProfile(arg0: Principal): Promise<UserProfile | null> {
@@ -371,14 +397,14 @@ export class Backend implements backendInterface {
     async recordSale(arg0: Array<[bigint, bigint]>, arg1: PaymentMode, arg2: bigint | null): Promise<bigint> {
         if (this.processError) {
             try {
-                const result = await this.actor.recordSale(arg0, to_candid_PaymentMode_n11(this._uploadFile, this._downloadFile, arg1), to_candid_opt_n13(this._uploadFile, this._downloadFile, arg2));
+                const result = await this.actor.recordSale(arg0, to_candid_PaymentMode_n14(this._uploadFile, this._downloadFile, arg1), to_candid_opt_n16(this._uploadFile, this._downloadFile, arg2));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.recordSale(arg0, to_candid_PaymentMode_n11(this._uploadFile, this._downloadFile, arg1), to_candid_opt_n13(this._uploadFile, this._downloadFile, arg2));
+            const result = await this.actor.recordSale(arg0, to_candid_PaymentMode_n14(this._uploadFile, this._downloadFile, arg1), to_candid_opt_n16(this._uploadFile, this._downloadFile, arg2));
             return result;
         }
     }
@@ -439,19 +465,25 @@ export class Backend implements backendInterface {
         }
     }
 }
-function from_candid_ProductView_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ProductView): ProductView {
-    return from_candid_record_n9(_uploadFile, _downloadFile, value);
+function from_candid_DashboardSalesMetrics_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _DashboardSalesMetrics): DashboardSalesMetrics {
+    return from_candid_record_n8(_uploadFile, _downloadFile, value);
+}
+function from_candid_ProductView_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ProductView): ProductView {
+    return from_candid_record_n12(_uploadFile, _downloadFile, value);
 }
 function from_candid_UserRole_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserRole): UserRole {
     return from_candid_variant_n6(_uploadFile, _downloadFile, value);
 }
-function from_candid_opt_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [string]): string | null {
+function from_candid_opt_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [string]): string | null {
     return value.length === 0 ? null : value[0];
 }
 function from_candid_opt_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_UserProfile]): UserProfile | null {
     return value.length === 0 ? null : value[0];
 }
-function from_candid_record_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_opt_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Time]): Time | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_record_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: bigint;
     categoryId: bigint;
     stockQuantity: bigint;
@@ -475,10 +507,25 @@ function from_candid_record_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint
         categoryId: value.categoryId,
         stockQuantity: value.stockQuantity,
         purchaseDates: value.purchaseDates,
-        supplier: record_opt_to_undefined(from_candid_opt_n10(_uploadFile, _downloadFile, value.supplier)),
+        supplier: record_opt_to_undefined(from_candid_opt_n13(_uploadFile, _downloadFile, value.supplier)),
         name: value.name,
         sellingPrice: value.sellingPrice,
         costPrice: value.costPrice
+    };
+}
+function from_candid_record_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    categoryBreakdown: Array<_CategoryBreakdown>;
+    totalSales: bigint;
+    lastSaleTimestamp: [] | [_Time];
+}): {
+    categoryBreakdown: Array<CategoryBreakdown>;
+    totalSales: bigint;
+    lastSaleTimestamp?: Time;
+} {
+    return {
+        categoryBreakdown: value.categoryBreakdown,
+        totalSales: value.totalSales,
+        lastSaleTimestamp: record_opt_to_undefined(from_candid_opt_n9(_uploadFile, _downloadFile, value.lastSaleTimestamp))
     };
 }
 function from_candid_variant_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
@@ -490,22 +537,22 @@ function from_candid_variant_n6(_uploadFile: (file: ExternalBlob) => Promise<Uin
 }): UserRole {
     return "admin" in value ? UserRole.admin : "user" in value ? UserRole.user : "guest" in value ? UserRole.guest : value;
 }
-function from_candid_vec_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_ProductView>): Array<ProductView> {
-    return value.map((x)=>from_candid_ProductView_n8(_uploadFile, _downloadFile, x));
+function from_candid_vec_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_ProductView>): Array<ProductView> {
+    return value.map((x)=>from_candid_ProductView_n11(_uploadFile, _downloadFile, x));
 }
-function to_candid_PaymentMode_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: PaymentMode): _PaymentMode {
-    return to_candid_variant_n12(_uploadFile, _downloadFile, value);
+function to_candid_PaymentMode_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: PaymentMode): _PaymentMode {
+    return to_candid_variant_n15(_uploadFile, _downloadFile, value);
 }
 function to_candid_UserRole_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserRole): _UserRole {
     return to_candid_variant_n2(_uploadFile, _downloadFile, value);
 }
-function to_candid_opt_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: bigint | null): [] | [bigint] {
+function to_candid_opt_n16(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: bigint | null): [] | [bigint] {
     return value === null ? candid_none() : candid_some(value);
 }
 function to_candid_opt_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: string | null): [] | [string] {
     return value === null ? candid_none() : candid_some(value);
 }
-function to_candid_variant_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: PaymentMode): {
+function to_candid_variant_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: PaymentMode): {
     upi: null;
 } | {
     cash: null;

@@ -11,6 +11,17 @@ import type { IDL } from '@icp-sdk/core/candid';
 import type { Principal } from '@icp-sdk/core/principal';
 
 export interface Category { 'id' : bigint, 'name' : string }
+export interface CategoryBreakdown {
+  'categoryId' : bigint,
+  'categoryName' : string,
+  'hourlyBreakdown' : Array<[bigint, bigint]>,
+  'totalAmount' : bigint,
+}
+export interface DashboardSalesMetrics {
+  'categoryBreakdown' : Array<CategoryBreakdown>,
+  'totalSales' : bigint,
+  'lastSaleTimestamp' : [] | [Time],
+}
 export type PaymentMode = { 'upi' : null } |
   { 'cash' : null } |
   { 'credit' : null };
@@ -36,7 +47,7 @@ export interface _SERVICE {
   'createCategory' : ActorMethod<[string], bigint>,
   'createCustomer' : ActorMethod<[string, [] | [string]], bigint>,
   'createProduct' : ActorMethod<
-    [string, bigint, bigint, bigint, [] | [string]],
+    [string, bigint, bigint, bigint, bigint, [] | [string]],
     bigint
   >,
   'deleteCategory' : ActorMethod<[bigint], undefined>,
@@ -45,6 +56,7 @@ export interface _SERVICE {
   'getCallerUserProfile' : ActorMethod<[], [] | [UserProfile]>,
   'getCallerUserRole' : ActorMethod<[], UserRole>,
   'getCategories' : ActorMethod<[], Array<Category>>,
+  'getDashboardSalesMetrics' : ActorMethod<[], DashboardSalesMetrics>,
   'getProductsByCategory' : ActorMethod<[bigint], Array<ProductView>>,
   'getUserProfile' : ActorMethod<[Principal], [] | [UserProfile]>,
   'isCallerAdmin' : ActorMethod<[], boolean>,

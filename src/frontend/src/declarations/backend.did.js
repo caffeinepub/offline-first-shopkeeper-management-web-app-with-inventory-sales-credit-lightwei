@@ -15,7 +15,18 @@ export const UserRole = IDL.Variant({
 });
 export const UserProfile = IDL.Record({ 'name' : IDL.Text, 'role' : IDL.Text });
 export const Category = IDL.Record({ 'id' : IDL.Nat, 'name' : IDL.Text });
+export const CategoryBreakdown = IDL.Record({
+  'categoryId' : IDL.Nat,
+  'categoryName' : IDL.Text,
+  'hourlyBreakdown' : IDL.Vec(IDL.Tuple(IDL.Nat, IDL.Nat)),
+  'totalAmount' : IDL.Nat,
+});
 export const Time = IDL.Int;
+export const DashboardSalesMetrics = IDL.Record({
+  'categoryBreakdown' : IDL.Vec(CategoryBreakdown),
+  'totalSales' : IDL.Nat,
+  'lastSaleTimestamp' : IDL.Opt(Time),
+});
 export const ProductView = IDL.Record({
   'id' : IDL.Nat,
   'categoryId' : IDL.Nat,
@@ -39,7 +50,7 @@ export const idlService = IDL.Service({
   'createCategory' : IDL.Func([IDL.Text], [IDL.Nat], []),
   'createCustomer' : IDL.Func([IDL.Text, IDL.Opt(IDL.Text)], [IDL.Nat], []),
   'createProduct' : IDL.Func(
-      [IDL.Text, IDL.Nat, IDL.Nat, IDL.Nat, IDL.Opt(IDL.Text)],
+      [IDL.Text, IDL.Nat, IDL.Nat, IDL.Nat, IDL.Nat, IDL.Opt(IDL.Text)],
       [IDL.Nat],
       [],
     ),
@@ -49,6 +60,7 @@ export const idlService = IDL.Service({
   'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
   'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
   'getCategories' : IDL.Func([], [IDL.Vec(Category)], ['query']),
+  'getDashboardSalesMetrics' : IDL.Func([], [DashboardSalesMetrics], ['query']),
   'getProductsByCategory' : IDL.Func(
       [IDL.Nat],
       [IDL.Vec(ProductView)],
@@ -86,7 +98,18 @@ export const idlFactory = ({ IDL }) => {
   });
   const UserProfile = IDL.Record({ 'name' : IDL.Text, 'role' : IDL.Text });
   const Category = IDL.Record({ 'id' : IDL.Nat, 'name' : IDL.Text });
+  const CategoryBreakdown = IDL.Record({
+    'categoryId' : IDL.Nat,
+    'categoryName' : IDL.Text,
+    'hourlyBreakdown' : IDL.Vec(IDL.Tuple(IDL.Nat, IDL.Nat)),
+    'totalAmount' : IDL.Nat,
+  });
   const Time = IDL.Int;
+  const DashboardSalesMetrics = IDL.Record({
+    'categoryBreakdown' : IDL.Vec(CategoryBreakdown),
+    'totalSales' : IDL.Nat,
+    'lastSaleTimestamp' : IDL.Opt(Time),
+  });
   const ProductView = IDL.Record({
     'id' : IDL.Nat,
     'categoryId' : IDL.Nat,
@@ -110,7 +133,7 @@ export const idlFactory = ({ IDL }) => {
     'createCategory' : IDL.Func([IDL.Text], [IDL.Nat], []),
     'createCustomer' : IDL.Func([IDL.Text, IDL.Opt(IDL.Text)], [IDL.Nat], []),
     'createProduct' : IDL.Func(
-        [IDL.Text, IDL.Nat, IDL.Nat, IDL.Nat, IDL.Opt(IDL.Text)],
+        [IDL.Text, IDL.Nat, IDL.Nat, IDL.Nat, IDL.Nat, IDL.Opt(IDL.Text)],
         [IDL.Nat],
         [],
       ),
@@ -120,6 +143,11 @@ export const idlFactory = ({ IDL }) => {
     'getCallerUserProfile' : IDL.Func([], [IDL.Opt(UserProfile)], ['query']),
     'getCallerUserRole' : IDL.Func([], [UserRole], ['query']),
     'getCategories' : IDL.Func([], [IDL.Vec(Category)], ['query']),
+    'getDashboardSalesMetrics' : IDL.Func(
+        [],
+        [DashboardSalesMetrics],
+        ['query'],
+      ),
     'getProductsByCategory' : IDL.Func(
         [IDL.Nat],
         [IDL.Vec(ProductView)],

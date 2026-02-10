@@ -1,78 +1,126 @@
 {
   "kind": "build_request",
-  "title": "Apply 'any logged-in user can edit' permission rule across all modules (including future modules)",
+  "title": "Enable nav-bar Voice option with mic permission and voice-to-text autofill across forms",
   "priority": "normal",
   "requirements": [
     {
       "id": "REQ-1",
-      "text": "Update backend authorization so that any authenticated user with #user permission (not only #admin) can perform all mutating actions across products, sales/new sale, customers, and inventory-related mutations (add stock, record sale, record partial payment).",
-      "target": "backend",
+      "text": "Request microphone permission (and handle permission denied) so that voice commands can work reliably, with the permission request initiated on first app use and/or first use of the Voice feature (browser-compatible approach).",
+      "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-4",
-          "msg-6"
+          "msg-User-1"
         ],
         "quotes": [
-          "do it for everything not only categories products new sale customers inventory voice export docs",
-          "1) yes 3)yes"
+          "make sure voice command works now by asking permissions"
         ]
       },
       "acceptanceCriteria": [
-        "A logged-in non-admin principal can call backend methods that mutate: createProduct, updateProduct, deleteProduct, addStock, recordSale, recordPartialPayment, createCustomer, updateCustomer, deleteCustomer without receiving an Unauthorized trap.",
-        "Unauthenticated callers still receive an Unauthorized trap for the above mutation methods.",
-        "All mutation-method Unauthorized trap messages are updated to reflect 'Login required' / '#user required' (no 'Only admins' wording) for the endpoints changed to #user."
+        "If the browser supports microphone permissions, the app requests access before starting voice recognition.",
+        "If permission is denied or unavailable, the user sees an English error message explaining that microphone access is required and how to enable it in the browser settings.",
+        "The app does not crash on browsers/devices that do not support speech recognition or microphone APIs; it shows a clear fallback message."
       ]
     },
     {
       "id": "REQ-2",
-      "text": "Refactor backend authorization checks to make the 'logged-in user required' rule the default for future modules by centralizing the #user requirement into a shared helper and using it consistently for all mutation endpoints.",
-      "target": "backend",
+      "text": "Update the existing nav-bar \"Voice\" option so that clicking it starts voice listening immediately (no extra start button required) and takes the user to the Voice screen with a visible listening state.",
+      "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-6"
+          "msg-User-3"
         ],
         "quotes": [
-          "3)yes"
+          "voice option is good on the nav bar i dont need button just by clicking voice option it should start"
         ]
       },
       "acceptanceCriteria": [
-        "There is a single, reusable authorization guard (e.g., a helper function) that enforces #user permission and is used by all backend mutation methods (including existing ones listed in REQ-1).",
-        "Adding a new mutation method requires only applying the shared #user guard to follow the global rule; no per-module special-casing is needed."
+        "Clicking the nav-bar item labeled \"Voice\" initiates microphone permission flow (if needed) and starts listening automatically.",
+        "After clicking \"Voice\", the Voice page reflects an active listening state without requiring the user to click an additional start control.",
+        "If listening is already active, clicking the nav-bar \"Voice\" option does not start multiple concurrent listeners."
       ]
     },
     {
       "id": "REQ-3",
-      "text": "Update the frontend profile setup flow to stop labeling new users as 'admin' in the saved UserProfile (since edit permissions are now for any logged-in user), and ensure user-facing text remains accurate.",
+      "text": "Implement voice-to-text capture using the device/browser speech recognition and route recognized text into an autofill system that attempts to populate relevant fields across the app (\"try all fields\"), covering at minimum Categories, Products, New Sale, and credit-sale Customer fields.",
       "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-4",
-          "msg-6"
+          "msg-User-2",
+          "msg-User-3"
         ],
         "quotes": [
-          "do it for everything not only categories products new sale customers inventory voice export docs",
-          "1) yes 3)yes"
+          "it should feed data into the all the options from category to customers",
+          "2) try all fields"
         ]
       },
       "acceptanceCriteria": [
-        "In ProfileSetup (frontend/src/App.tsx), the saved profile role is not hard-coded to 'admin' anymore (use a neutral/default role such as 'user' or an equivalent non-admin label).",
-        "No UI copy implies that only admins can manage products/sales/customers/inventory after this change.",
-        "A newly logged-in user can complete profile setup and then successfully use edit/create flows in the listed modules without seeing authorization errors caused by role labeling."
+        "When voice recognition produces transcript text, the app attempts to map it into relevant form fields in the currently active screen/dialog (e.g., category name in Categories create/edit dialog; product name/prices/units/supplier/category in Products dialog; category/product/quantity/payment mode in New Sale; customer name/phone in the credit customer dialog).",
+        "If the app cannot confidently map transcript text to any supported field in the current context, it leaves fields unchanged and shows a non-blocking English hint/toast (e.g., \"Could not match that to a field\").",
+        "Autofill attempts do not overwrite a field that the user has manually edited in the current interaction unless the user clears it (define and apply a consistent rule for 'user-edited' vs 'auto-filled')."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Refactor the existing VoiceCommandPage to remove the dependency on a manual start button for core operation, while keeping a clear UI for status (Listening/Stopped), transcript preview, and a way to stop listening.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-User-3"
+        ],
+        "quotes": [
+          "i dont need button just by clicking voice option it should start"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The Voice page shows a clear listening status indicator and displays the most recent transcript text.",
+        "The user can stop listening from the Voice page.",
+        "The page no longer requires a 'Tap to start voice input' action to begin listening when the user navigates via the nav-bar Voice option."
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Wire voice autofill into existing form components/pages without modifying immutable hook files, using safe composition (e.g., a new Voice context/hook and per-page registration of fill targets) and ensure no regressions to existing CRUD and sale recording flows.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-User-2",
+          "msg-User-3"
+        ],
+        "quotes": [
+          "it should feed data into the all the options from category to customers",
+          "1) yes 2) try all fields 3) voice option is good on the nav bar i dont need button just by clicking voice option it should start"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Categories create/edit dialog can be voice-filled for the category name field.",
+        "Products create/edit dialog can be voice-filled for product name, category, cost price, selling price, units/initial quantity (when creating), and supplier (when present in the dialog).",
+        "New Sale page can be voice-filled for category selection, product selection, quantity, and payment mode; credit customer dialog can be voice-filled for customer name and phone.",
+        "Existing non-voice interactions (manual typing, selecting, saving) continue to work as before."
       ]
     }
   ],
   "constraints": [
-    "Backend must remain a single Motoko actor in backend/main.mo (no additional backend services).",
-    "Do not edit files under frontend/src/hooks/useInternetIdentity.ts(x), frontend/src/hooks/useActor.ts, frontend/src/main.tsx, or frontend/src/components/ui (compose them only).",
-    "Use English for all user-facing text."
+    "Do not edit files under frontend/src/components/ui (Shadcn UI components must be composed, not modified).",
+    "Do not modify immutable paths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx.",
+    "Keep all changes within the existing single-frontend / single-backend-canister architecture; no external services."
   ],
   "nonGoals": [
-    "Implementing fine-grained role-based permissions beyond 'logged-in user can edit'.",
-    "Adding new business features to Voice, Export, or Docs pages beyond ensuring they are not blocked by admin-only authorization logic.",
-    "Introducing external databases or third-party authentication providers."
+    "Adding third-party speech/voice SDKs or cloud speech APIs.",
+    "Implementing a full natural-language command engine to execute transactions end-to-end (beyond voice-to-text autofill into existing fields).",
+    "Adding real-time features (websockets/push), or external database/storage for transcripts."
   ],
   "imageRequirements": {
     "required": [],
     "edits": []
+  },
+  "userProfileUpdate": {
+    "goalsToAdd": [],
+    "goalsToRemove": [],
+    "preferencesToAdd": [],
+    "preferencesToRemove": [],
+    "miscToAdd": [],
+    "miscToRemove": [],
+    "fieldsToSet": {},
+    "fieldsToDelete": []
   }
 }

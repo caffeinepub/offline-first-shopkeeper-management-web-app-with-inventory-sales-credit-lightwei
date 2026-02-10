@@ -23,6 +23,7 @@ import SettingsPage from './pages/SettingsPage';
 import SyncStatusBar from './components/SyncStatusBar';
 import { ThemeProvider } from 'next-themes';
 import { Toaster } from './components/ui/sonner';
+import { VoiceProvider, useVoice } from './voice/VoiceProvider';
 
 function Layout() {
   const { identity, clear, login, loginStatus } = useInternetIdentity();
@@ -37,7 +38,7 @@ function Layout() {
     { path: '/sales/new', label: 'New Sale', icon: ShoppingCart },
     { path: '/customers', label: 'Customers', icon: Users },
     { path: '/inventory', label: 'Inventory', icon: Package },
-    { path: '/voice', label: 'Voice', icon: Mic },
+    { path: '/voice', label: 'Voice', icon: Mic, isVoice: true },
     { path: '/exports', label: 'Export', icon: FileDown },
     { path: '/docs', label: 'Docs', icon: BookOpen },
   ];
@@ -96,51 +97,10 @@ function Layout() {
 
         {isAuthenticated && (
           <>
-            <nav className="hidden md:block border-t">
-              <div className="container px-4">
-                <div className="flex gap-1 overflow-x-auto py-2">
-                  {navItems.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Button
-                        key={item.path}
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => navigate({ to: item.path })}
-                        className="flex items-center gap-2 whitespace-nowrap"
-                      >
-                        <Icon className="h-4 w-4" />
-                        {item.label}
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
-            </nav>
+            <NavBar navItems={navItems} navigate={navigate} />
 
             {mobileMenuOpen && (
-              <nav className="md:hidden border-t bg-card">
-                <div className="container px-4 py-2 space-y-1">
-                  {navItems.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Button
-                        key={item.path}
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          navigate({ to: item.path });
-                          setMobileMenuOpen(false);
-                        }}
-                        className="w-full justify-start gap-2"
-                      >
-                        <Icon className="h-4 w-4" />
-                        {item.label}
-                      </Button>
-                    );
-                  })}
-                </div>
-              </nav>
+              <MobileNav navItems={navItems} navigate={navigate} setMobileMenuOpen={setMobileMenuOpen} />
             )}
           </>
         )}
@@ -167,6 +127,75 @@ function Layout() {
         </div>
       </footer>
     </div>
+  );
+}
+
+function NavBar({ navItems, navigate }: { navItems: any[]; navigate: any }) {
+  const { startListening } = useVoice();
+
+  const handleNavClick = async (item: any) => {
+    if (item.isVoice) {
+      await startListening();
+    }
+    navigate({ to: item.path });
+  };
+
+  return (
+    <nav className="hidden md:block border-t">
+      <div className="container px-4">
+        <div className="flex gap-1 overflow-x-auto py-2">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Button
+                key={item.path}
+                variant="ghost"
+                size="sm"
+                onClick={() => handleNavClick(item)}
+                className="flex items-center gap-2 whitespace-nowrap"
+              >
+                <Icon className="h-4 w-4" />
+                {item.label}
+              </Button>
+            );
+          })}
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+function MobileNav({ navItems, navigate, setMobileMenuOpen }: { navItems: any[]; navigate: any; setMobileMenuOpen: (open: boolean) => void }) {
+  const { startListening } = useVoice();
+
+  const handleNavClick = async (item: any) => {
+    if (item.isVoice) {
+      await startListening();
+    }
+    navigate({ to: item.path });
+    setMobileMenuOpen(false);
+  };
+
+  return (
+    <nav className="md:hidden border-t bg-card">
+      <div className="container px-4 py-2 space-y-1">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Button
+              key={item.path}
+              variant="ghost"
+              size="sm"
+              onClick={() => handleNavClick(item)}
+              className="w-full justify-start gap-2"
+            >
+              <Icon className="h-4 w-4" />
+              {item.label}
+            </Button>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
 
@@ -350,8 +379,10 @@ declare module '@tanstack/react-router' {
 export default function App() {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      <RouterProvider router={router} />
-      <Toaster />
+      <VoiceProvider>
+        <RouterProvider router={router} />
+        <Toaster />
+      </VoiceProvider>
     </ThemeProvider>
   );
 }

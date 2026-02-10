@@ -2,10 +2,54 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-update-the-frontend-profile-setup-flow-to-stop-labeling-new-users-as-admin-in-the-saved-userprofile-since-edit-permissions-are-now-for-any-logged-in-user-and-ensure-user-facing-text-remains-accurate",
-      "featureTitle": "Update the frontend profile setup flow to stop labeling new users as 'admin' in the saved UserProfile (since edit permissions are now for any logged-in user), and ensure user-facing text remains accurate.",
+      "featureId": "feature-request-microphone-permission-and-handle-permission-denied-so-that-voice-commands-can-work-reliably-with-the-permission-request-initiated-on-first-app-use-and-or-first-use-of-the-voice-feature-browser-compatible-approach",
+      "featureTitle": "Request microphone permission (and handle permission denied) so that voice commands can work reliably, with the permission request initiated on first app use and/or first use of the Voice feature (browser-compatible approach).",
       "files": [
-        "frontend/src/App.tsx"
+        "frontend/src/App.tsx",
+        "frontend/src/voice/VoiceProvider.tsx",
+        "frontend/src/voice/speechRecognition.ts",
+        "frontend/src/voice/voiceTypes.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-1"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-update-the-existing-nav-bar-voice-option-so-that-clicking-it-starts-voice-listening-immediately-no-extra-start-button-required-and-takes-the-user-to-the-voice-screen-with-a-visible-listening-state",
+      "featureTitle": "Update the existing nav-bar \"Voice\" option so that clicking it starts voice listening immediately (no extra start button required) and takes the user to the Voice screen with a visible listening state.",
+      "files": [
+        "frontend/src/App.tsx",
+        "frontend/src/voice/VoiceProvider.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-2"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-voice-to-text-capture-using-the-device-browser-speech-recognition-and-route-recognized-text-into-an-autofill-system-that-attempts-to-populate-relevant-fields-across-the-app-try-all-fields-covering-at-minimum-categories-products-new-sale-and-credit-sale-customer-fields",
+      "featureTitle": "Implement voice-to-text capture using the device/browser speech recognition and route recognized text into an autofill system that attempts to populate relevant fields across the app (\"try all fields\"), covering at minimum Categories, Products, New Sale, and credit-sale Customer fields.",
+      "files": [
+        "frontend/src/voice/VoiceProvider.tsx",
+        "frontend/src/voice/autofillEngine.ts",
+        "frontend/src/voice/useVoiceAutofill.ts"
       ],
       "components": [
         "authorization@4.0.0",
@@ -17,6 +61,48 @@
       ],
       "testIds": [
         "REQ-3"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-refactor-the-existing-voicecommandpage-to-remove-the-dependency-on-a-manual-start-button-for-core-operation-while-keeping-a-clear-ui-for-status-listening-stopped-transcript-preview-and-a-way-to-stop-listening",
+      "featureTitle": "Refactor the existing VoiceCommandPage to remove the dependency on a manual start button for core operation, while keeping a clear UI for status (Listening/Stopped), transcript preview, and a way to stop listening.",
+      "files": [
+        "frontend/src/pages/VoiceCommandPage.tsx",
+        "frontend/src/voice/VoiceProvider.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-4"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-wire-voice-autofill-into-existing-form-components-pages-without-modifying-immutable-hook-files-using-safe-composition-e-g-a-new-voice-context-hook-and-per-page-registration-of-fill-targets-and-ensure-no-regressions-to-existing-crud-and-sale-recording-flows",
+      "featureTitle": "Wire voice autofill into existing form components/pages without modifying immutable hook files, using safe composition (e.g., a new Voice context/hook and per-page registration of fill targets) and ensure no regressions to existing CRUD and sale recording flows.",
+      "files": [
+        "frontend/src/pages/CategoriesPage.tsx",
+        "frontend/src/pages/NewSalePage.tsx",
+        "frontend/src/pages/ProductsPage.tsx",
+        "frontend/src/voice/useVoiceAutofill.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-5"
       ],
       "confidence": "high"
     }

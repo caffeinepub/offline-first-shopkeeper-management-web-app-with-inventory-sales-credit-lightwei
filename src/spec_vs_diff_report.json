@@ -1,32 +1,80 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-10T07:29:31.352Z",
-  "summary": "Diff shows a new centralized backend authorization helper `requireUserRole` that traps with a login-required message, and frontend App/ProfileSetup is reported (via summary) to save profiles with a non-admin role. However, the provided backend diff is truncated before showing the specific mutation methods listed in REQ-1, so it cannot be confirmed that all required endpoints were updated to use the shared #user guard and that all Unauthorized messages were updated accordingly.",
-  "missing_requirements": [
+  "generatedAt": "2026-02-10T13:24:40.733Z",
+  "summary": "Core voice feature work appears implemented: a new VoiceProvider/speech-recognition wrapper requests mic permission with denied/unsupported fallbacks, nav-bar Voice handling is described as auto-starting listening, VoiceCommandPage no longer depends on a manual start button, and pages register voice autofill targets (Categories/Products/New Sale/customer). However, the diff also includes several unrelated feature additions/changes (dashboard metrics, exports, docs, inventory/ML insights, settings, sync status) that were not requested.",
+  "missing_requirements": [],
+  "hallucinated_features": [
     {
-      "id": "REQ-1",
-      "requirement": "Ensure any authenticated (#user) caller (not only #admin) can perform all listed mutation methods (createProduct, updateProduct, deleteProduct, addStock, recordSale, recordPartialPayment, createCustomer, updateCustomer, deleteCustomer), while unauthenticated callers still trap Unauthorized, and update Unauthorized trap messages to reflect login/#user required (no 'Only admins' wording).",
-      "reason": "The diff introduces `requireUserRole` and shows it applied to some methods (e.g., profile and category create), but the file is truncated before any of the specific product/sales/customer/inventory mutation methods named in REQ-1 are shown, so implementation for those endpoints and their trap messages cannot be verified from the provided diff summary.",
+      "description": "Dashboard sales metrics and category hourly sales chart additions (real-time sales metrics, charts, inventory health summary).",
+      "reason": "Not requested in BuildRequest (request is limited to voice/mic permission/nav-bar voice/autofill wiring).",
       "evidence": [
-        "backend/main.mo (truncated before showing createProduct/updateProduct/deleteProduct/addStock/recordSale/recordPartialPayment/createCustomer/updateCustomer/deleteCustomer)"
+        "frontend-file-summaries.txt (DashboardPage.tsx, components/dashboard/CategoryHourlySalesChart.tsx, useQueries.ts mentions useGetDashboardSalesMetrics)"
       ]
     },
     {
-      "id": "REQ-2",
-      "requirement": "Centralize the #user requirement into a shared helper and use it consistently for all backend mutation endpoints so future modules only need to apply the shared guard (no per-module special-casing).",
-      "reason": "A shared helper `requireUserRole` is added, but due to truncation it cannot be confirmed that it is used by all existing mutation endpoints (including those in REQ-1), nor that prior admin-only checks were removed everywhere.",
+      "description": "Sync/online-offline status bar feature.",
+      "reason": "Not requested in BuildRequest; unrelated to voice feature requirements.",
       "evidence": [
-        "backend/main.mo (shows `requireUserRole` helper, but truncated before most mutation endpoints)"
+        "frontend-file-summaries.txt (frontend/src/components/SyncStatusBar.tsx)"
+      ]
+    },
+    {
+      "description": "Exports page with CSV exports and PDF reports using libraries.",
+      "reason": "Not requested (and introduces additional functionality beyond voice-to-text/autofill).",
+      "evidence": [
+        "frontend-file-summaries.txt (frontend/src/pages/ExportsPage.tsx)"
+      ]
+    },
+    {
+      "description": "Comprehensive Docs page with FAQ/roadmap content unrelated to voice implementation.",
+      "reason": "Not requested in BuildRequest.",
+      "evidence": [
+        "frontend-file-summaries.txt (frontend/src/pages/DocsPage.tsx)"
+      ]
+    },
+    {
+      "description": "Inventory insights page with fast-moving products, stock-out risks, dead stock metrics, and ML prediction formula explanations.",
+      "reason": "Not requested; explicitly outside the voice-focused scope.",
+      "evidence": [
+        "frontend-file-summaries.txt (frontend/src/pages/InventoryInsightsPage.tsx)"
+      ]
+    },
+    {
+      "description": "Settings page for configuring inventory prediction parameters and credit risk scoring weights.",
+      "reason": "Not requested; outside the voice feature requirements.",
+      "evidence": [
+        "frontend-file-summaries.txt (frontend/src/pages/SettingsPage.tsx)"
+      ]
+    },
+    {
+      "description": "Global theming/styling changes (new OKLCH color system) and Tailwind config changes.",
+      "reason": "Not requested; unrelated to enabling voice option and autofill.",
+      "evidence": [
+        "frontend-file-summaries.txt (frontend/src/index.css, frontend/tailwind.config.js)"
+      ]
+    },
+    {
+      "description": "Placeholder Customers/Sales History/Customer Detail pages changes unrelated to voice autofill wiring.",
+      "reason": "Not requested; BuildRequest does not ask for new placeholders or customer management UX beyond credit-sale dialog autofill.",
+      "evidence": [
+        "frontend-file-summaries.txt (frontend/src/pages/SalesHistoryPage.tsx, CustomersPage.tsx, CustomerDetailPage.tsx)"
       ]
     }
   ],
-  "hallucinated_features": [],
-  "confidence": 0.56,
+  "confidence": 0.74,
   "changed_files": [
-    "backend/main.mo",
     "frontend-file-summaries.txt",
     "frontend/src/App.tsx",
+    "frontend/src/pages/CategoriesPage.tsx",
+    "frontend/src/pages/NewSalePage.tsx",
+    "frontend/src/pages/ProductsPage.tsx",
+    "frontend/src/pages/VoiceCommandPage.tsx",
+    "frontend/src/voice/VoiceProvider.tsx",
+    "frontend/src/voice/autofillEngine.ts",
+    "frontend/src/voice/speechRecognition.ts",
+    "frontend/src/voice/useVoiceAutofill.ts",
+    "frontend/src/voice/voiceTypes.ts",
     "project_state.json"
   ]
 }

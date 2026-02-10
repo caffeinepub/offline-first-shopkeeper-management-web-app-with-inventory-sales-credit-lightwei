@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useGetCategories, useCreateCategory, useUpdateCategory, useDeleteCategory } from '../hooks/useQueries';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -7,6 +7,8 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Plus, Edit, Trash2, Loader2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../components/ui/alert-dialog';
+import { useVoiceAutofill, createAutofillTarget } from '../voice/useVoiceAutofill';
+import type { AutofillContext } from '../voice/voiceTypes';
 
 export default function CategoriesPage() {
   const { data: categories = [], isLoading } = useGetCategories();
@@ -17,6 +19,7 @@ export default function CategoriesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<{ id: bigint; name: string } | null>(null);
   const [categoryName, setCategoryName] = useState('');
+  const [isUserEdited, setIsUserEdited] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [categoryToDelete, setCategoryToDelete] = useState<bigint | null>(null);
 
@@ -28,6 +31,7 @@ export default function CategoriesPage() {
       setEditingCategory(null);
       setCategoryName('');
     }
+    setIsUserEdited(false);
     setDialogOpen(true);
   };
 
@@ -35,6 +39,7 @@ export default function CategoriesPage() {
     setDialogOpen(false);
     setEditingCategory(null);
     setCategoryName('');
+    setIsUserEdited(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -61,6 +66,26 @@ export default function CategoriesPage() {
       setCategoryToDelete(null);
     }
   };
+
+  // Voice autofill context
+  const autofillContext: AutofillContext | null = dialogOpen ? {
+    contextId: 'category-dialog',
+    priority: 10,
+    targets: [
+      createAutofillTarget(
+        'categoryName',
+        (value) => {
+          setCategoryName(value);
+          setIsUserEdited(false);
+        },
+        categoryName,
+        isUserEdited,
+        'text'
+      ),
+    ],
+  } : null;
+
+  useVoiceAutofill(autofillContext);
 
   if (isLoading) {
     return (
@@ -124,18 +149,21 @@ export default function CategoriesPage() {
           <DialogHeader>
             <DialogTitle>{editingCategory ? 'Edit Category' : 'Add Category'}</DialogTitle>
             <DialogDescription>
-              {editingCategory ? 'Update the category name' : 'Create a new product category'}
+              {editingCategory ? 'Update the category name' : 'Create a new category for your products'}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleSubmit}>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="name">Category Name</Label>
+                <Label htmlFor="categoryName">Category Name</Label>
                 <Input
-                  id="name"
-                  placeholder="e.g., Snacks, Beverages, Tobacco"
+                  id="categoryName"
+                  placeholder="e.g., Beverages, Snacks"
                   value={categoryName}
-                  onChange={(e) => setCategoryName(e.target.value)}
+                  onChange={(e) => {
+                    setCategoryName(e.target.value);
+                    setIsUserEdited(true);
+                  }}
                   autoFocus
                 />
               </div>
@@ -144,14 +172,17 @@ export default function CategoriesPage() {
               <Button type="button" variant="outline" onClick={handleCloseDialog}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={!categoryName.trim() || createCategory.isPending || updateCategory.isPending}>
+              <Button
+                type="submit"
+                disabled={!categoryName.trim() || createCategory.isPending || updateCategory.isPending}
+              >
                 {(createCategory.isPending || updateCategory.isPending) ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Saving...
                   </>
                 ) : (
-                  'Save'
+                  editingCategory ? 'Update' : 'Create'
                 )}
               </Button>
             </DialogFooter>
@@ -165,12 +196,15 @@ export default function CategoriesPage() {
             <AlertDialogTitle>Delete Category</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to delete this category? This action cannot be undone.
-              Note: Products in this category will need to be reassigned or deleted separately.
+              Products in this category will not be deleted.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteConfirm} disabled={deleteCategory.isPending}>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
               {deleteCategory.isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

@@ -97,15 +97,15 @@ export default function ProductDetailPage() {
                 <span className="font-medium">{product.stockQuantity.toString()} units</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Selling Price:</span>
+                <span className="text-muted-foreground">Selling Price (per unit):</span>
                 <span className="font-medium">₹{product.sellingPrice.toString()}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Cost Price:</span>
+                <span className="text-muted-foreground">Cost Price (per unit):</span>
                 <span className="font-medium">₹{product.costPrice.toString()}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Profit Margin:</span>
+                <span className="text-muted-foreground">Profit Margin (per unit):</span>
                 <span className="font-medium text-green-600">
                   ₹{(Number(product.sellingPrice) - Number(product.costPrice)).toString()}
                 </span>
@@ -181,13 +181,13 @@ export default function ProductDetailPage() {
           <DialogHeader>
             <DialogTitle>Add Stock</DialogTitle>
             <DialogDescription>
-              Add new stock quantity for {product.name}
+              Add units to {product.name}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAddStock}>
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="quantity">Quantity to Add</Label>
+                <Label htmlFor="quantity">Quantity (units)</Label>
                 <Input
                   id="quantity"
                   type="number"
@@ -199,10 +199,10 @@ export default function ProductDetailPage() {
                 />
               </div>
               <div className="p-3 rounded-lg bg-muted text-sm">
-                <p className="text-muted-foreground">Current stock: {product.stockQuantity.toString()} units</p>
+                <p>Current Stock: {product.stockQuantity.toString()} units</p>
                 {stockQuantity && Number(stockQuantity) > 0 && (
                   <p className="font-medium mt-1">
-                    New stock: {(Number(product.stockQuantity) + Number(stockQuantity)).toString()} units
+                    New Stock: {(Number(product.stockQuantity) + Number(stockQuantity)).toString()} units
                   </p>
                 )}
               </div>

@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useActor } from './useActor';
-import type { Category, ProductView, UserProfile, PaymentMode } from '../backend';
+import type { Category, ProductView, UserProfile, PaymentMode, DashboardSalesMetrics } from '../backend';
 import { toast } from 'sonner';
 
 export function useGetCallerUserProfile() {
@@ -156,6 +156,7 @@ export function useCreateProduct() {
       categoryId: bigint;
       costPrice: bigint;
       sellingPrice: bigint;
+      initialQuantity: bigint;
       supplier: string | null;
     }) => {
       if (!actor) throw new Error('Actor not available');
@@ -164,6 +165,7 @@ export function useCreateProduct() {
         data.categoryId,
         data.costPrice,
         data.sellingPrice,
+        data.initialQuantity,
         data.supplier
       );
     },
@@ -269,10 +271,16 @@ export function useRecordSale() {
       queryClient.invalidateQueries({ queryKey: ['products'] });
       queryClient.invalidateQueries({ queryKey: ['allProducts'] });
       queryClient.invalidateQueries({ queryKey: ['customers'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboardSalesMetrics'] });
       toast.success('Sale recorded successfully');
     },
     onError: (error: Error) => {
-      toast.error(`Failed to record sale: ${error.message}`);
+      const errorMessage = error.message || 'Unknown error';
+      if (errorMessage.includes('Insufficient stock')) {
+        toast.error('Insufficient stock available for one or more products');
+      } else {
+        toast.error(`Failed to record sale: ${errorMessage}`);
+      }
     },
   });
 }
@@ -312,5 +320,18 @@ export function useUpdateCustomer() {
     onError: (error: Error) => {
       toast.error(`Failed to update customer: ${error.message}`);
     },
+  });
+}
+
+export function useGetDashboardSalesMetrics() {
+  const { actor, isFetching } = useActor();
+
+  return useQuery<DashboardSalesMetrics>({
+    queryKey: ['dashboardSalesMetrics'],
+    queryFn: async () => {
+      if (!actor) throw new Error('Actor not available');
+      return actor.getDashboardSalesMetrics();
+    },
+    enabled: !!actor && !isFetching,
   });
 }

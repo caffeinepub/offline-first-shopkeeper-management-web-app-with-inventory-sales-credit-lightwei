@@ -1,21 +1,136 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Remove admin labeling from profile setup and keep permission-related UI text accurate",
+  "title": "Voice: mic permission, auto-listen from nav, and cross-form voice-to-text autofill",
   "requirements": [
     {
-      "id": "REQ-3",
-      "summary": "Stop saving new user profiles with an 'admin' role label and ensure UI copy does not imply admin-only management.",
+      "id": "REQ-1",
+      "summary": "Add a browser-compatible microphone permission request flow with clear denied/unsupported fallbacks before starting voice recognition.",
       "acceptanceCriteria": [
-        "In ProfileSetup (frontend/src/App.tsx), the saved profile role is not hard-coded to 'admin' anymore (use a neutral/default role such as 'user' or an equivalent non-admin label).",
-        "No UI copy implies that only admins can manage products/sales/customers/inventory after this change.",
-        "A newly logged-in user can complete profile setup and then successfully use edit/create flows in the listed modules without seeing authorization errors caused by role labeling."
+        "If the browser supports microphone permissions, the app requests access before starting voice recognition.",
+        "If permission is denied or unavailable, the user sees an English error message explaining that microphone access is required and how to enable it in the browser settings.",
+        "The app does not crash on browsers/devices that do not support speech recognition or microphone APIs; it shows a clear fallback message."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/voice/voiceTypes.ts",
+          "operation": "create",
+          "description": "Define shared voice types (listening status, permission state, transcript payload, autofill target contracts) used by the voice permission and recognition system."
+        },
+        {
+          "path": "frontend/src/voice/speechRecognition.ts",
+          "operation": "create",
+          "description": "Implement a safe Web Speech API wrapper (SpeechRecognition / webkitSpeechRecognition detection) plus microphone permission preflight using navigator.mediaDevices.getUserMedia, including denied/unsupported error mapping to English user-facing messages."
+        },
+        {
+          "path": "frontend/src/voice/VoiceProvider.tsx",
+          "operation": "create",
+          "description": "Create a React context/provider to coordinate mic permission requests and recognition lifecycle (single shared listener), exposing start/stop methods that always gate on permission and return clear errors for denied/unsupported cases."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wrap the routed app content in the new VoiceProvider so any page (and the nav-bar) can initiate permission + listening safely without touching immutable hook files."
+        }
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "summary": "Make the nav-bar 'Voice' item start listening immediately (after permission if needed) and navigate to the Voice screen with a visible listening state, without concurrent listeners.",
+      "acceptanceCriteria": [
+        "Clicking the nav-bar item labeled \"Voice\" initiates microphone permission flow (if needed) and starts listening automatically.",
+        "After clicking \"Voice\", the Voice page reflects an active listening state without requiring the user to click an additional start control.",
+        "If listening is already active, clicking the nav-bar \"Voice\" option does not start multiple concurrent listeners."
       ],
       "file_operations": [
         {
           "path": "frontend/src/App.tsx",
           "operation": "modify",
-          "description": "Update the ProfileSetup save flow to persist a non-admin default role (e.g., 'user') instead of hard-coding 'admin', and review/adjust any surrounding user-facing text to avoid implying admin-only access. Use the selected \"authorization\" component guidance for profile setup expectations (getCallerUserProfile/saveCallerUserProfile flow) to keep behavior consistent; verify the component's usage instructions before implementing."
+          "description": "Special-case the nav item labeled 'Voice' so its click handler calls the VoiceProvider startListening (idempotent if already listening) and then navigates to /voice; ensure errors are surfaced via existing toast/toaster patterns."
+        },
+        {
+          "path": "frontend/src/voice/VoiceProvider.tsx",
+          "operation": "modify",
+          "description": "Ensure startListening is concurrency-safe (no duplicate recognizers), tracks a single active session, and supports being invoked repeatedly from the nav without spawning multiple listeners."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Capture speech-to-text transcripts and route them into an autofill system that tries to populate relevant fields on the active screen/dialog (Categories, Products, New Sale, credit-sale Customer).",
+      "acceptanceCriteria": [
+        "When voice recognition produces transcript text, the app attempts to map it into relevant form fields in the currently active screen/dialog (e.g., category name in Categories create/edit dialog; product name/prices/units/supplier/category in Products dialog; category/product/quantity/payment mode in New Sale; customer name/phone in the credit customer dialog).",
+        "If the app cannot confidently map transcript text to any supported field in the current context, it leaves fields unchanged and shows a non-blocking English hint/toast (e.g., \"Could not match that to a field\").",
+        "Autofill attempts do not overwrite a field that the user has manually edited in the current interaction unless the user clears it (define and apply a consistent rule for 'user-edited' vs 'auto-filled')."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/voice/autofillEngine.ts",
+          "operation": "create",
+          "description": "Implement transcript parsing + 'try all fields' matching logic (numbers, common keywords like cash/upi/credit, phone-like tokens, and fuzzy name matching against current category/product lists) and apply fills only when allowed by the user-edited/auto-filled rule; show a non-blocking English toast when no field match is found."
+        },
+        {
+          "path": "frontend/src/voice/useVoiceAutofill.ts",
+          "operation": "create",
+          "description": "Provide hooks to register/unregister per-page/dialog autofill targets (field setters + metadata), and expose helpers to mark fields as user-edited vs auto-filled so the overwrite rule stays consistent across screens."
+        },
+        {
+          "path": "frontend/src/voice/VoiceProvider.tsx",
+          "operation": "modify",
+          "description": "On each finalized transcript (and optionally interim updates for preview), dispatch the text into the autofill engine using the currently registered fill targets for the active screen/dialog."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Refactor VoiceCommandPage to auto-start via nav-bar navigation while keeping clear status UI, transcript preview, and a Stop control (no manual start button required).",
+      "acceptanceCriteria": [
+        "The Voice page shows a clear listening status indicator and displays the most recent transcript text.",
+        "The user can stop listening from the Voice page.",
+        "The page no longer requires a 'Tap to start voice input' action to begin listening when the user navigates via the nav-bar Voice option."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/VoiceCommandPage.tsx",
+          "operation": "modify",
+          "description": "Replace the local toggle-button-only behavior with VoiceProvider state: show Listening/Stopped, show the latest transcript text preview, provide a Stop Listening button, and remove the requirement for a manual start action for core operation (start occurs from nav-bar flow)."
+        },
+        {
+          "path": "frontend/src/voice/VoiceProvider.tsx",
+          "operation": "modify",
+          "description": "Expose listening status, last transcript (preview), and stopListening to the VoiceCommandPage; include clear fallback strings for unsupported speech recognition / mic permissions so the Voice page can render a readable state instead of crashing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "summary": "Compose voice autofill into existing pages/dialogs (without modifying immutable hooks or shadcn/ui files) by registering fill targets per page and preserving existing CRUD/sale flows.",
+      "acceptanceCriteria": [
+        "Categories create/edit dialog can be voice-filled for the category name field.",
+        "Products create/edit dialog can be voice-filled for product name, category, cost price, selling price, units/initial quantity (when creating), and supplier (when present in the dialog).",
+        "New Sale page can be voice-filled for category selection, product selection, quantity, and payment mode; credit customer dialog can be voice-filled for customer name and phone.",
+        "Existing non-voice interactions (manual typing, selecting, saving) continue to work as before."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/CategoriesPage.tsx",
+          "operation": "modify",
+          "description": "Register a Categories dialog autofill context when the create/edit dialog is open: target category name (categoryName) with a user-edited guard so voice autofill will not overwrite manual edits unless the field is cleared."
+        },
+        {
+          "path": "frontend/src/pages/ProductsPage.tsx",
+          "operation": "modify",
+          "description": "Register a Products dialog autofill context when the create/edit dialog is open: targets for product name, category selection, cost price, selling price, initial units (create only), and supplier; apply the consistent user-edited vs auto-filled overwrite rule while keeping all existing save/delete flows unchanged."
+        },
+        {
+          "path": "frontend/src/pages/NewSalePage.tsx",
+          "operation": "modify",
+          "description": "Register New Sale autofill targets for category selection, product selection, quantity, and payment mode; additionally register credit customer dialog targets (name/phone) only while the dialog is open, ensuring voice fills do not interfere with existing validation and submission logic."
+        },
+        {
+          "path": "frontend/src/voice/useVoiceAutofill.ts",
+          "operation": "modify",
+          "description": "Add per-dialog registration utilities (mount/unmount safe) so dialogs in Categories/Products/New Sale can opt-in to autofill without modifying shadcn/ui components or immutable hook files."
         }
       ]
     }
