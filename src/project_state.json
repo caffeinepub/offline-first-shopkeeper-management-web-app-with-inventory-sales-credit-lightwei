@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "Offline-first, free/open-source shopkeeper management Android app for low-end phones with local lightweight (rule-based/statistical) ML, offline voice input, inventory/sales/credit tracking, dashboards, and export—no paid APIs or cloud-only features.",
+  "architectural_notes": [
+    "Offline-first architecture; no constant internet dependency",
+    "No paid APIs/services; use only free & open-source libraries",
+    "ML must be lightweight and local (rule-based/statistical), no deep learning/black-box models",
+    "SQLite as local database; Android (Kotlin) or Flutter frontend",
+    "Voice input via offline speech recognition (Android offline ASR / Vosk / DeepSpeech) with rule/regex parsing and user confirmation"
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-implement-a-dynamic-product-category-system-with-full-crud-create-edit-delete-for-categories-and-products-no-hard-coded-categories-each-product-must-store-name-category-cost-price-selling-price-current-stock-quantity-purchase-dates-history-and-optional-supplier",
+      "title": "Implement a dynamic Product & Category system with full CRUD (create/edit/delete) for categories and products (no hard-coded categories). Each product must store: name, category, cost price, selling price, current stock quantity, purchase dates/history, and optional supplier.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-sales-payment-tracking-allow-recording-a-sale-with-one-or-more-products-and-quantities-a-payment-mode-cash-upi-credit-and-support-partial-payments-recording-a-sale-must-automatically-decrement-product-stock-quantities-credit-sales-must-create-attach-an-outstanding-balance-to-a-customer-udhaar",
+      "title": "Add Sales & Payment Tracking: allow recording a sale with one or more products and quantities, a payment mode (Cash / UPI / Credit), and support partial payments. Recording a sale must automatically decrement product stock quantities. Credit sales must create/attach an outstanding balance to a customer (udhaar).",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-inventory-management-with-lightweight-local-rule-based-statistical-prediction-outputs-per-product-moving-average-sales-rate-exponential-smoothing-stock-velocity-units-day-inventory-aging-days-in-stock-expected-stock-out-date-suggested-reorder-quantity-using-reorder-qty-avg-daily-sales-lead-time-safety-stock-current-stock-and-dead-stock-detection-all-predictions-must-be-explainable-in-plain-english-e-g-this-product-sells-3-units-day-current-stock-may-last-5-days",
+      "title": "Implement Inventory Management with lightweight, local, rule-based/statistical prediction outputs per product: moving average sales rate, exponential smoothing, stock velocity (units/day), inventory aging (days in stock), expected stock-out date, suggested reorder quantity using Reorder Qty = (Avg Daily Sales × Lead Time) + Safety Stock − Current Stock, and dead stock detection. All predictions must be explainable in plain English (e.g., “This product sells ~3 units/day. Current stock may last ~5 days.”).",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-customer-credit-udhaar-management-with-a-customer-list-and-per-customer-dashboard-showing-total-credit-taken-total-paid-outstanding-amount-and-average-repayment-delay-implement-a-rule-based-risk-score-computed-as-risk-score-late-payments-weight1-outstanding-days-weight2-credit-frequency-weight3-and-classify-into-low-medium-high-risk-with-clear-configurable-thresholds-and-weights",
+      "title": "Implement Customer Credit (Udhaar) management with a customer list and per-customer dashboard showing: total credit taken, total paid, outstanding amount, and average repayment delay. Implement a rule-based risk score computed as Risk Score = (Late Payments × weight1) + (Outstanding Days × weight2) + (Credit Frequency × weight3), and classify into Low / Medium / High risk with clear, configurable thresholds and weights.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-offline-capable-voice-input-for-common-shop-actions-using-free-open-source-offline-friendly-speech-to-text-and-a-rule-regex-command-parser-support-at-least-the-example-commands-sold-2-chips-and-1-cigarette-to-ramesh-on-credit-and-add-20-packets-of-biscuit-the-app-must-show-a-confirmation-ui-summarizing-the-parsed-intent-before-saving-any-data",
+      "title": "Add offline-capable voice input for common shop actions using free/open-source, offline-friendly speech-to-text and a rule/regex command parser. Support at least the example commands: “Sold 2 chips and 1 cigarette to Ramesh on credit” and “Add 20 packets of biscuit”. The app must show a confirmation UI summarizing the parsed intent before saving any data.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-simple-readable-dashboards-optimized-for-small-screens-no-heavy-animations-1-category-wise-sales-summary-2-fast-vs-slow-moving-products-3-inventory-health-indicator-and-4-credit-exposure-summary",
+      "title": "Create simple, readable dashboards optimized for small screens (no heavy animations): (1) category-wise sales summary, (2) fast vs slow moving products, (3) inventory health indicator, and (4) credit exposure summary.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-offline-first-behavior-the-app-must-remain-usable-without-network-connectivity-for-core-operations-manage-products-record-sales-view-dashboards-compute-predictions-when-connectivity-auth-is-available-sync-local-changes-to-the-motoko-backend-and-pull-remote-updates-provide-clear-ui-status-for-offline-online-and-sync-state-and-define-conflict-handling-rules",
+      "title": "Implement offline-first behavior: the app must remain usable without network connectivity for core operations (manage products, record sales, view dashboards, compute predictions). When connectivity/auth is available, sync local changes to the Motoko backend and pull remote updates. Provide clear UI status for offline/online and sync state, and define conflict handling rules.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-free-export-functionality-for-business-data-to-csv-and-pdf-using-open-source-only-libraries-exports-must-include-at-least-products-inventory-list-sales-history-for-a-selected-period-and-customer-credit-outstanding-summary",
+      "title": "Add free export functionality for business data to CSV and PDF using open-source-only libraries. Exports must include at least: products/inventory list, sales history for a selected period, and customer credit/outstanding summary.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-provide-project-documentation-pages-in-app-or-repository-docs-that-include-feature-list-database-data-schema-ml-formulas-and-explanations-voice-command-grammar-offline-first-architecture-overview-and-an-optional-future-cloud-upgrade-path-that-does-not-break-the-offline-first-baseline",
+      "title": "Provide project documentation pages (in-app or repository docs) that include: feature list, database/data schema, ML formulas and explanations, voice command grammar, offline-first architecture overview, and an optional future cloud upgrade path that does not break the offline-first baseline.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-apply-a-consistent-coherent-visual-theme-suitable-for-a-low-end-phone-shopkeeper-app-high-contrast-large-tap-targets-simple-typography-neutral-palette-not-dominated-by-blue-purple-and-use-it-across-all-screens",
+      "title": "Apply a consistent, coherent visual theme suitable for a low-end-phone shopkeeper app (high-contrast, large tap targets, simple typography, neutral palette not dominated by blue/purple) and use it across all screens.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Dynamic product & category system with CRUD; products store cost price, selling price, stock quantity, purchase dates, optional supplier",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Sales & payment tracking: record items sold/qty/payment mode (Cash/UPI/Credit), auto-update stock, allow partial payments",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Inventory management with lightweight local predictions: moving average, exponential smoothing, stock velocity, inventory aging; predict stock-out date, reorder qty, dead stock; explain in plain language",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Customer credit (udhaar) dashboard: credit taken/paid/outstanding, avg repayment delay; rule-based risk scoring (Low/Medium/High) using late payments, outstanding days, credit frequency",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Offline voice recognition and command parsing: use Android offline ASR or Vosk/DeepSpeech; speech-to-text + regex/rule parser; confirm before saving",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Simple dashboards: category-wise sales, fast vs slow movers, inventory health indicator, credit exposure summary; readable on small screens, no fancy animations",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Export data to CSV/PDF using free/open-source libraries",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Provide project deliverables: feature list, database schema, ML formulas, voice command grammar, offline-first architecture, and optional future cloud upgrade path",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Offline-first shopkeeper management web app with inventory, sales, credit, lightweight ML, and offline voice commands",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

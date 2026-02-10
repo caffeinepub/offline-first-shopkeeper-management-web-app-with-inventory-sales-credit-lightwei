@@ -1,0 +1,281 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-09T17:45:12.718Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 10,
+    "implemented": 10,
+    "items": [
+      {
+        "id": "REQ-1",
+        "summary": "Implement a dynamic Product & Category system with full CRUD (create/edit/delete) for categories and products (no hard-coded categories). Each product must store: name, category, cost price, selling price, current stock quantity, purchase dates/history, and optional supplier.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/App.tsx",
+          "frontend/src/features/catalog/pages/CategoriesPage.tsx",
+          "frontend/src/features/catalog/pages/ProductsPage.tsx",
+          "frontend/src/features/catalog/pages/ProductDetailPage.tsx",
+          "frontend/src/features/catalog/hooks/useCatalog.ts",
+          "frontend/src/offline/db.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-10",
+        "summary": "Apply a consistent, coherent visual theme suitable for a low-end-phone shopkeeper app (high-contrast, large tap targets, simple typography, neutral palette not dominated by blue/purple) and use it across all screens.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/index.css",
+          "frontend/tailwind.config.js",
+          "frontend/src/components/AppLayout.tsx",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/index.css",
+          "frontend/tailwind.config.js",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-2",
+        "summary": "Add Sales & Payment Tracking: allow recording a sale with one or more products and quantities, a payment mode (Cash / UPI / Credit), and support partial payments. Recording a sale must automatically decrement product stock quantities. Credit sales must create/attach an outstanding balance to a customer (udhaar).",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/sales/pages/NewSalePage.tsx",
+          "frontend/src/features/sales/hooks/useSales.ts",
+          "frontend/src/features/customers/components/CustomerPicker.tsx",
+          "frontend/src/offline/domain.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-3",
+        "summary": "Implement Inventory Management with lightweight, local, rule-based/statistical prediction outputs per product: moving average sales rate, exponential smoothing, stock velocity (units/day), inventory aging (days in stock), expected stock-out date, suggested reorder quantity using Reorder Qty = (Avg Daily Sales × Lead Time) + Safety Stock − Current Stock, and dead stock detection. All predictions must be explainable in plain English (e.g., “This product sells ~3 units/day. Current stock may last ~5 days.”).",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/inventory/utils/inventoryMetrics.ts",
+          "frontend/src/features/inventory/pages/InventoryInsightsPage.tsx",
+          "frontend/src/features/settings/pages/InventorySettingsPage.tsx",
+          "frontend/src/features/settings/storage/settingsStore.ts",
+          "frontend/src/features/catalog/pages/ProductDetailPage.tsx",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-4",
+        "summary": "Implement Customer Credit (Udhaar) management with a customer list and per-customer dashboard showing: total credit taken, total paid, outstanding amount, and average repayment delay. Implement a rule-based risk score computed as Risk Score = (Late Payments × weight1) + (Outstanding Days × weight2) + (Credit Frequency × weight3), and classify into Low / Medium / High risk with clear, configurable thresholds and weights.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/customers/pages/CustomersPage.tsx",
+          "frontend/src/features/customers/pages/CustomerDetailPage.tsx",
+          "frontend/src/features/credit/utils/creditMetrics.ts",
+          "frontend/src/features/settings/pages/CreditRiskSettingsPage.tsx",
+          "frontend/src/features/customers/hooks/useCustomers.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-5",
+        "summary": "Add offline-capable voice input for common shop actions using free/open-source, offline-friendly speech-to-text and a rule/regex command parser. Support at least the example commands: “Sold 2 chips and 1 cigarette to Ramesh on credit” and “Add 20 packets of biscuit”. The app must show a confirmation UI summarizing the parsed intent before saving any data.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/voice/voiceClient.ts",
+          "frontend/src/features/voice/commandParser.ts",
+          "frontend/src/features/voice/pages/VoiceCommandPage.tsx",
+          "frontend/src/features/voice/components/AmbiguityResolver.tsx",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-6",
+        "summary": "Create simple, readable dashboards optimized for small screens (no heavy animations): (1) category-wise sales summary, (2) fast vs slow moving products, (3) inventory health indicator, and (4) credit exposure summary.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/dashboards/pages/DashboardsPage.tsx",
+          "frontend/src/features/dashboards/utils/dashboardAggregations.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-7",
+        "summary": "Implement offline-first behavior: the app must remain usable without network connectivity for core operations (manage products, record sales, view dashboards, compute predictions). When connectivity/auth is available, sync local changes to the Motoko backend and pull remote updates. Provide clear UI status for offline/online and sync state, and define conflict handling rules.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/offline/syncQueue.ts",
+          "frontend/src/offline/syncEngine.ts",
+          "frontend/src/offline/networkStatus.ts",
+          "frontend/src/components/SyncStatusBar.tsx",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/SyncStatusBar.tsx",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-8",
+        "summary": "Add free export functionality for business data to CSV and PDF using open-source-only libraries. Exports must include at least: products/inventory list, sales history for a selected period, and customer credit/outstanding summary.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/exports/exporters/csvExport.ts",
+          "frontend/src/features/exports/exporters/pdfExport.ts",
+          "frontend/src/features/exports/pages/ExportsPage.tsx",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-9",
+        "summary": "Provide project documentation pages (in-app or repository docs) that include: feature list, database/data schema, ML formulas and explanations, voice command grammar, offline-first architecture overview, and an optional future cloud upgrade path that does not break the offline-first baseline.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/features/docs/pages/DocsPage.tsx",
+          "frontend/src/features/docs/content/docs.en.md",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/authorization/MixinAuthorization.mo",
+    "backend/authorization/access-control.mo",
+    "backend/main.mo",
+    "build-request.json",
+    "build-template/Dockerfile",
+    "build-template/LICENSE",
+    "build-template/README.md",
+    "build-template/deploy.sh",
+    "build-template/icp.yaml",
+    "build-template/package.json",
+    "build-template/pnpm-lock.yaml",
+    "build-template/pnpm-workspace.yaml",
+    "build-template/scripts/prune-unused-images.js",
+    "build-template/scripts/resize-images.js",
+    "build-template/src/backend/canister.yaml",
+    "build-template/src/backend/system-idl/aaaaa-aa.did",
+    "build-template/src/frontend/canister.yaml",
+    "build-template/src/frontend/components.json",
+    "build-template/src/frontend/env.json",
+    "build-template/src/frontend/eslint-rules/no-bigint-in-query-keys.js",
+    "build-template/src/frontend/eslint-rules/require-internet-identity-provider.js",
+    "build-template/src/frontend/eslint.config.js",
+    "build-template/src/frontend/package.json",
+    "build-template/src/frontend/postcss.config.js",
+    "build-template/src/frontend/src/components/ui/accordion.tsx",
+    "build-template/src/frontend/src/components/ui/alert-dialog.tsx",
+    "build-template/src/frontend/src/components/ui/alert.tsx",
+    "build-template/src/frontend/src/components/ui/aspect-ratio.tsx",
+    "build-template/src/frontend/src/components/ui/avatar.tsx",
+    "build-template/src/frontend/src/components/ui/badge.tsx",
+    "build-template/src/frontend/src/components/ui/breadcrumb.tsx",
+    "build-template/src/frontend/src/components/ui/button.tsx",
+    "build-template/src/frontend/src/components/ui/calendar.tsx",
+    "build-template/src/frontend/src/components/ui/card.tsx",
+    "build-template/src/frontend/src/components/ui/carousel.tsx",
+    "build-template/src/frontend/src/components/ui/chart.tsx",
+    "build-template/src/frontend/src/components/ui/checkbox.tsx",
+    "build-template/src/frontend/src/components/ui/collapsible.tsx",
+    "build-template/src/frontend/src/components/ui/command.tsx",
+    "build-template/src/frontend/src/components/ui/context-menu.tsx",
+    "build-template/src/frontend/src/components/ui/dialog.tsx",
+    "build-template/src/frontend/src/components/ui/drawer.tsx",
+    "build-template/src/frontend/src/components/ui/dropdown-menu.tsx",
+    "build-template/src/frontend/src/components/ui/form.tsx",
+    "build-template/src/frontend/src/components/ui/hover-card.tsx",
+    "build-template/src/frontend/src/components/ui/input-otp.tsx",
+    "build-template/src/frontend/src/components/ui/input.tsx",
+    "build-template/src/frontend/src/components/ui/label.tsx",
+    "build-template/src/frontend/src/components/ui/menubar.tsx",
+    "build-template/src/frontend/src/components/ui/navigation-menu.tsx",
+    "build-template/src/frontend/src/components/ui/pagination.tsx",
+    "build-template/src/frontend/src/components/ui/popover.tsx",
+    "build-template/src/frontend/src/components/ui/progress.tsx",
+    "build-template/src/frontend/src/components/ui/radio-group.tsx",
+    "build-template/src/frontend/src/components/ui/resizable.tsx",
+    "build-template/src/frontend/src/components/ui/scroll-area.tsx",
+    "build-template/src/frontend/src/components/ui/select.tsx",
+    "build-template/src/frontend/src/components/ui/separator.tsx",
+    "build-template/src/frontend/src/components/ui/sheet.tsx",
+    "build-template/src/frontend/src/components/ui/sidebar.tsx",
+    "build-template/src/frontend/src/components/ui/skeleton.tsx",
+    "build-template/src/frontend/src/components/ui/slider.tsx",
+    "build-template/src/frontend/src/components/ui/sonner.tsx",
+    "build-template/src/frontend/src/components/ui/switch.tsx",
+    "build-template/src/frontend/src/components/ui/table.tsx",
+    "build-template/src/frontend/src/components/ui/tabs.tsx",
+    "build-template/src/frontend/src/components/ui/textarea.tsx",
+    "build-template/src/frontend/src/components/ui/toggle-group.tsx",
+    "build-template/src/frontend/src/components/ui/toggle.tsx",
+    "build-template/src/frontend/src/components/ui/tooltip.tsx",
+    "build-template/src/frontend/src/hooks/use-mobile.tsx",
+    "build-template/src/frontend/src/lib/utils.ts",
+    "build-template/src/frontend/tsconfig.json",
+    "build-template/src/frontend/vite.config.js",
+    "build-template/tsconfig.json",
+    "caffeine.lock.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/src/App.tsx",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/SyncStatusBar.tsx",
+    "frontend/src/config.ts",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/index.css",
+    "frontend/src/main.tsx",
+    "frontend/src/pages/CategoriesPage.tsx",
+    "frontend/src/pages/CustomerDetailPage.tsx",
+    "frontend/src/pages/CustomersPage.tsx",
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/pages/DocsPage.tsx",
+    "frontend/src/pages/ExportsPage.tsx",
+    "frontend/src/pages/InventoryInsightsPage.tsx",
+    "frontend/src/pages/NewSalePage.tsx",
+    "frontend/src/pages/ProductDetailPage.tsx",
+    "frontend/src/pages/ProductsPage.tsx",
+    "frontend/src/pages/SalesHistoryPage.tsx",
+    "frontend/src/pages/SettingsPage.tsx",
+    "frontend/src/pages/VoiceCommandPage.tsx",
+    "frontend/src/ui-summary.json",
+    "frontend/src/utils/StorageClient.ts",
+    "frontend/src/utils/urlParams.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

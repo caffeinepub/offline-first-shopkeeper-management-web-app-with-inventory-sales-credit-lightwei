@@ -1,0 +1,371 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Offline-first shopkeeper management web app (inventory, sales, credit, insights, voice, exports)",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Build dynamic Category + Product CRUD UI with persisted local storage and backend sync hooks (no hard-coded categories).",
+      "acceptanceCriteria": [
+        "User can create, edit, and delete categories from the UI; changes persist.",
+        "User can create, edit, and delete products from the UI; each product is associated with a category; changes persist.",
+        "Product form includes cost price, selling price, stock quantity, supplier (optional), and purchase date entry.",
+        "Deleting a category with products is handled explicitly (either blocked with a clear message or requires reassignment); behavior is consistent and tested."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "create",
+          "description": "Create the app shell with authenticated gating and routes for Categories/Products screens, ensuring these CRUD screens are navigable. Use the authorization component’s frontend guidance for login gating and profile setup. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/catalog/pages/CategoriesPage.tsx",
+          "operation": "create",
+          "description": "Implement category list + create/edit/delete UI, including explicit handling for deleting categories that still contain products (block with message or force reassignment flow). Use shadcn-ui components for forms/dialogs to keep UI consistent. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/catalog/pages/ProductsPage.tsx",
+          "operation": "create",
+          "description": "Implement product list and filtering by category, with create/edit/delete actions. Use shadcn-ui components for tables, inputs, and dialogs. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/catalog/pages/ProductDetailPage.tsx",
+          "operation": "create",
+          "description": "Implement product detail view showing stock, pricing, supplier, and purchase history entries; provide purchase intake UI (adds stock + records purchase date locally) that integrates with offline-first storage and later sync. Use shadcn-ui components for layout and forms. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/catalog/hooks/useCatalog.ts",
+          "operation": "create",
+          "description": "Add React Query hooks that read/write categories/products via the offline-first local store first, and enqueue sync operations for when online. Ensure product form supports purchase date entry and local purchase history."
+        },
+        {
+          "path": "frontend/src/offline/db.ts",
+          "operation": "create",
+          "description": "Create IndexedDB schema (e.g., via Dexie) for categories, products (including purchase history), and local metadata (updatedAt, dirty flags) to support persistence without connectivity."
+        }
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "summary": "Add sales recording UI with multi-item line items, payment mode, partial payments, stock decrement, and customer linkage for credit/outstanding.",
+      "acceptanceCriteria": [
+        "User can create a sale containing multiple line items (product + quantity).",
+        "User can choose payment mode from: Cash, UPI, Credit.",
+        "When a sale is saved, product stock is reduced by the sold quantities.",
+        "Partial payment is supported (paid amount < total amount) and remaining amount is tracked as outstanding.",
+        "For Credit mode (or partial payment), the UI requires selecting/creating a customer and associates the outstanding amount with that customer."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/sales/pages/NewSalePage.tsx",
+          "operation": "create",
+          "description": "Implement sale creation UI with multiple line items (product + quantity), automatic totals, payment mode selection (Cash/UPI/Credit), and partial payment inputs; require customer selection/creation when outstanding exists. Use shadcn-ui components for forms, combobox/select, and dialogs. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/sales/hooks/useSales.ts",
+          "operation": "create",
+          "description": "Create hooks to persist sales locally, decrement product stock locally in a single atomic workflow, and enqueue sync operations. Ensure partial payments create/update outstanding balances tied to a customer in the local store."
+        },
+        {
+          "path": "frontend/src/features/customers/components/CustomerPicker.tsx",
+          "operation": "create",
+          "description": "Provide reusable customer search/select with an inline 'create new customer' path for credit/partial-payment flows. Use shadcn-ui components for dialogs/inputs. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/offline/domain.ts",
+          "operation": "create",
+          "description": "Define local domain types for Sale, SaleLineItem, Payment (including partial payment records), and OutstandingBalance mapping to customers to support dashboards and risk computations."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the New Sale screen into navigation/routes so it is reachable from the main UI."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Compute explainable, lightweight inventory predictions locally (moving average, exponential smoothing, velocity, aging, stock-out date, reorder qty, dead stock) and surface them in the UI.",
+      "acceptanceCriteria": [
+        "Each product detail page (or inventory insights view) shows: moving average daily sales, exponential smoothing estimate, and stock velocity computed from sales history.",
+        "App displays an estimated stock-out date based on the chosen sales-rate estimate and current stock.",
+        "App displays a suggested reorder quantity computed from the provided reorder formula, with configurable Lead Time and Safety Stock inputs (global defaults + overridable per product or per category).",
+        "Dead stock detection is implemented using a clear rule (e.g., no sales in N days and age > M days) and surfaces flagged products in a list.",
+        "Every prediction includes a plain-English explanation string showing the key numbers used (sales/day, stock, days remaining, lead time, safety stock).",
+        "No neural-network or black-box ML models are used."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/inventory/utils/inventoryMetrics.ts",
+          "operation": "create",
+          "description": "Implement rule-based/statistical computations: moving average daily sales, exponential smoothing, stock velocity (units/day), inventory aging, estimated stock-out date, reorder quantity formula, and dead stock detection. Generate plain-English explanation strings with the exact numbers used."
+        },
+        {
+          "path": "frontend/src/features/inventory/pages/InventoryInsightsPage.tsx",
+          "operation": "create",
+          "description": "Create an inventory insights view that highlights stock-out risk, suggested reorder quantities, and dead stock list. Use shadcn-ui components for readable, small-screen-friendly cards and badges. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/settings/pages/InventorySettingsPage.tsx",
+          "operation": "create",
+          "description": "Add settings UI for global defaults (Lead Time, Safety Stock) and allow overrides per category/product as required. Use shadcn-ui components for forms. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/settings/storage/settingsStore.ts",
+          "operation": "create",
+          "description": "Persist inventory settings locally (IndexedDB or localStorage) so predictions work offline and remain stable across sessions."
+        },
+        {
+          "path": "frontend/src/features/catalog/pages/ProductDetailPage.tsx",
+          "operation": "modify",
+          "description": "Add an 'Insights' section to the product detail view showing computed metrics, stock-out estimate, reorder suggestion, dead stock flag (if applicable), and plain-English explanations."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire Inventory Insights and Inventory Settings screens into the app routes/navigation."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Implement customer credit dashboards with totals, repayment delay metrics, and explainable rule-based risk scoring with configurable weights/thresholds.",
+      "acceptanceCriteria": [
+        "User can create and edit customers (at minimum: name; optionally phone/notes).",
+        "Per-customer dashboard shows totals: credit taken, paid, outstanding, and average repayment delay based on recorded payments.",
+        "Risk score is computed from the specified formula using measurable definitions for late payments, outstanding days, and credit frequency; the app displays the computed score and the Low/Medium/High band.",
+        "Weights and thresholds are configurable in a simple settings screen (with sensible defaults).",
+        "Risk output includes a plain-English explanation of why the customer is classified as Low/Medium/High (e.g., late payments count, how long outstanding, frequency)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/customers/pages/CustomersPage.tsx",
+          "operation": "create",
+          "description": "Implement customer list with create/edit actions and key summary columns (outstanding, risk band). Use shadcn-ui components for list/table, dialogs, and forms. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/customers/pages/CustomerDetailPage.tsx",
+          "operation": "create",
+          "description": "Create per-customer dashboard showing total credit taken, total paid, outstanding amount, average repayment delay, risk score, risk band, and plain-English explanation. Use shadcn-ui components for small-screen readable cards. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/credit/utils/creditMetrics.ts",
+          "operation": "create",
+          "description": "Compute totals and repayment delay from local payments; implement risk score formula Risk Score = (Late Payments × weight1) + (Outstanding Days × weight2) + (Credit Frequency × weight3), then classify Low/Medium/High using configurable thresholds; generate plain-English explanations."
+        },
+        {
+          "path": "frontend/src/features/settings/pages/CreditRiskSettingsPage.tsx",
+          "operation": "create",
+          "description": "Add settings UI for risk weights and thresholds with sensible defaults, stored locally. Use shadcn-ui components for forms. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/customers/hooks/useCustomers.ts",
+          "operation": "create",
+          "description": "Create hooks for customer CRUD and credit/outstanding reads derived from local store, with offline-first persistence and queued sync operations."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire Customers and Credit Risk Settings screens into routes/navigation."
+        }
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "summary": "Add offline-capable voice input (free/open-source STT) with regex/rule command parsing and a confirmation UI before applying actions.",
+      "acceptanceCriteria": [
+        "User can start voice capture from the UI and obtain a text transcript without relying on paid APIs.",
+        "Command parser extracts structured intents for: (a) recording a sale with multiple items + quantities + customer + payment mode, and (b) stock addition/purchase intake with quantity + product.",
+        "Before any action is persisted, the UI displays a confirmation sheet/page with the parsed fields (items, quantities, customer, payment mode, totals) and requires explicit confirm/cancel.",
+        "If parsing fails or is ambiguous (unknown product/customer), the UI asks the user to resolve it (select from matches or create new) before confirmation.",
+        "A documented, testable “voice command grammar” is included in the project docs describing supported patterns and examples in English."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/voice/voiceClient.ts",
+          "operation": "create",
+          "description": "Implement offline-friendly speech-to-text integration using a free/open-source approach suitable for the web build (e.g., Vosk WASM). Ensure transcription can run without paid APIs and degrades gracefully if model/assets are unavailable offline."
+        },
+        {
+          "path": "frontend/src/features/voice/commandParser.ts",
+          "operation": "create",
+          "description": "Implement rule/regex-based parser for supported commands including: “Sold 2 chips and 1 cigarette to Ramesh on credit” and “Add 20 packets of biscuit”. Output structured intents for sale recording and stock addition, plus confidence/ambiguity flags."
+        },
+        {
+          "path": "frontend/src/features/voice/pages/VoiceCommandPage.tsx",
+          "operation": "create",
+          "description": "Add voice capture UI that shows live transcript and parsed intent; include a confirmation UI summarizing parsed fields and requiring explicit confirm/cancel before persisting any changes. Use shadcn-ui components for dialogs/sheets and forms. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/voice/components/AmbiguityResolver.tsx",
+          "operation": "create",
+          "description": "When parsing is ambiguous (unknown product/customer), prompt user to resolve by selecting from matches or creating a new entity, then return to confirmation. Use shadcn-ui components. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the Voice Command screen into routes/navigation (without adding unnecessary new top-level pages beyond what is required)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "summary": "Create simple small-screen dashboards: category-wise sales, fast vs slow moving products, inventory health, and credit exposure summary.",
+      "acceptanceCriteria": [
+        "Dashboards render correctly on narrow mobile widths with readable typography and clear spacing.",
+        "Category-wise sales shows totals over a selectable time window (e.g., last 7/30/90 days).",
+        "Fast vs slow moving products uses the computed sales-rate metrics to rank products and surfaces a short list.",
+        "Inventory health indicator summarizes counts (e.g., low stock, stock-out risk soon, dead stock flagged) using simple visual cues (badges/bars) without animation-heavy components.",
+        "Credit exposure summary shows total outstanding, number of customers with outstanding balances, and a breakdown by risk band (Low/Medium/High)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/dashboards/pages/DashboardsPage.tsx",
+          "operation": "create",
+          "description": "Implement a single dashboards screen containing: category-wise sales summary (with 7/30/90 day window selector), fast vs slow movers list, inventory health indicators, and credit exposure summary. Use shadcn-ui components for cards, badges, and simple charts/bars (no heavy animations). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/dashboards/utils/dashboardAggregations.ts",
+          "operation": "create",
+          "description": "Add local aggregations to compute dashboard metrics from offline store (sales history, inventory metrics, and credit metrics)."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the Dashboards screen into routes and primary navigation so it is accessible on small screens."
+        }
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "summary": "Implement offline-first local persistence, online/sync status UI, queued sync to backend when available, and documented conflict handling rules.",
+      "acceptanceCriteria": [
+        "Core flows (product/category CRUD, sales recording, customer/credit updates, dashboards) work while offline using local persistence.",
+        "UI shows offline/online indicator and last sync timestamp.",
+        "When returning online, the app syncs queued local operations to the backend and refreshes local state from backend.",
+        "Conflict handling is defined and implemented (e.g., last-write-wins with timestamps, or operation-based merge) and is documented for developers.",
+        "No paid cloud services are required for offline functionality."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/offline/syncQueue.ts",
+          "operation": "create",
+          "description": "Implement an offline operation queue persisted locally (e.g., IndexedDB) for mutations (category/product/customer changes, sales, stock additions, payments) with timestamps for conflict handling."
+        },
+        {
+          "path": "frontend/src/offline/syncEngine.ts",
+          "operation": "create",
+          "description": "Create a sync engine that, when online and authenticated, flushes queued operations using available backend capabilities and then refreshes local caches from backend reads. Implement a clear conflict strategy (e.g., last-write-wins using updatedAt) and expose it for docs."
+        },
+        {
+          "path": "frontend/src/offline/networkStatus.ts",
+          "operation": "create",
+          "description": "Add a small utility/hook to detect offline/online status and trigger sync attempts on reconnect."
+        },
+        {
+          "path": "frontend/src/components/SyncStatusBar.tsx",
+          "operation": "create",
+          "description": "Show offline/online indicator, sync in-progress/error state, and last sync timestamp in a small-screen-friendly UI element. Use shadcn-ui components where applicable. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Integrate SyncStatusBar into the main layout and initialize background sync behavior (safe polling/backoff; no constant network dependency)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "summary": "Add free CSV and PDF export for products/inventory, sales history by date range, and customer credit summary.",
+      "acceptanceCriteria": [
+        "User can export products/inventory to CSV.",
+        "User can export sales (for a chosen date range) to CSV.",
+        "User can export customer credit summary to CSV.",
+        "User can export at least one PDF report (sales summary or credit summary) that is readable and includes date range and totals.",
+        "All export functionality works without paid APIs."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/exports/exporters/csvExport.ts",
+          "operation": "create",
+          "description": "Implement CSV export helpers (using a free/open-source CSV library or a simple serializer) for inventory/products, sales by date range, and customer credit summary."
+        },
+        {
+          "path": "frontend/src/features/exports/exporters/pdfExport.ts",
+          "operation": "create",
+          "description": "Implement at least one PDF report generator (sales summary or credit summary) using a free/open-source PDF library; ensure output includes date range and totals and is readable on mobile."
+        },
+        {
+          "path": "frontend/src/features/exports/pages/ExportsPage.tsx",
+          "operation": "create",
+          "description": "Create an exports screen with date range selectors and export buttons for each required export type (CSV and at least one PDF). Use shadcn-ui components for forms and buttons. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire the Exports screen into routes/navigation."
+        }
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "summary": "Provide documentation pages (in-app and/or repo docs) covering features, schema, formulas, voice grammar, offline-first architecture, conflict rules, and future upgrade path.",
+      "acceptanceCriteria": [
+        "Docs include a clear feature list matching implemented modules.",
+        "Docs define the persisted data schema (entities and fields) used by the app and backend.",
+        "Docs list ML metrics/formulas (moving average, exponential smoothing, safety stock, reorder formula, dead stock rule) and how explanations are generated in English.",
+        "Docs describe supported voice command patterns and how ambiguous inputs are handled.",
+        "Docs describe offline-first architecture, what is stored locally, what is synced, and conflict strategy.",
+        "Docs include an optional future upgrade path section (e.g., multi-device sync enhancements) while keeping offline-first as the baseline."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/features/docs/pages/DocsPage.tsx",
+          "operation": "create",
+          "description": "Create an in-app documentation screen with sections required by the request, written in English and optimized for mobile readability. Use shadcn-ui typography/card components if available. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/features/docs/content/docs.en.md",
+          "operation": "create",
+          "description": "Add English documentation content including: feature list, local persisted data schema, backend interface mapping notes, ML formulas + explanation rules, voice command grammar and ambiguity handling, offline-first architecture + conflict strategy, and an optional future upgrade path."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Wire Docs screen into routes/navigation."
+        }
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "summary": "Apply a consistent, high-contrast, neutral visual theme for low-end phone usability across all screens (no dominant blue/purple).",
+      "acceptanceCriteria": [
+        "All primary screens use the same spacing, typography scale, and component styling.",
+        "Interactive elements meet mobile usability basics (large tap targets, clear focus/active states).",
+        "Theme avoids blue/purple as the dominant palette and maintains strong contrast for readability."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/index.css",
+          "operation": "create",
+          "description": "Add global styles and CSS variables to establish a neutral, high-contrast palette (avoid blue/purple dominance), readable typography, and accessible focus states. Ensure compatibility with shadcn-ui/Tailwind token expectations. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/tailwind.config.js",
+          "operation": "modify",
+          "description": "Adjust Tailwind theme tokens and/or extend configuration to support the neutral palette and consistent spacing/typography defaults used across screens."
+        },
+        {
+          "path": "frontend/src/components/AppLayout.tsx",
+          "operation": "create",
+          "description": "Create a reusable small-screen-first layout with consistent header, content spacing, and bottom/top navigation areas with large tap targets. Use shadcn-ui components where appropriate. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Adopt AppLayout across routes so all screens share consistent styling, spacing, and navigation patterns."
+        }
+      ]
+    }
+  ]
+}

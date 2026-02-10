@@ -1,0 +1,223 @@
+{
+  "kind": "build_request",
+  "title": "Offline-first shopkeeper management web app with inventory, sales, credit, lightweight ML, and offline voice commands",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Implement a dynamic Product & Category system with full CRUD (create/edit/delete) for categories and products (no hard-coded categories). Each product must store: name, category, cost price, selling price, current stock quantity, purchase dates/history, and optional supplier.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "1️⃣ Product & Category System (Dynamic)\n\nCategories: Snacks, Tobacco, Beverages, etc.\n\nProducts belong to categories\n\nAdd/edit/delete:\n\nProducts\n\nCategories\n\nNo hard-coded values\n\nEach product stores:\n\nCost price\n\nSelling price\n\nStock quantity\n\nPurchase dates\n\nSupplier (optional)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "User can create, edit, and delete categories from the UI; changes persist.",
+        "User can create, edit, and delete products from the UI; each product is associated with a category; changes persist.",
+        "Product form includes cost price, selling price, stock quantity, supplier (optional), and purchase date entry.",
+        "Deleting a category with products is handled explicitly (either blocked with a clear message or requires reassignment); behavior is consistent and tested."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Add Sales & Payment Tracking: allow recording a sale with one or more products and quantities, a payment mode (Cash / UPI / Credit), and support partial payments. Recording a sale must automatically decrement product stock quantities. Credit sales must create/attach an outstanding balance to a customer (udhaar).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "2️⃣ Sales & Payment Tracking\n\nRecord:\n\nProducts sold\n\nQuantity\n\nPayment mode (Cash / UPI / Credit)\n\nAuto-update stock\n\nPartial payments allowed"
+        ]
+      },
+      "acceptanceCriteria": [
+        "User can create a sale containing multiple line items (product + quantity).",
+        "User can choose payment mode from: Cash, UPI, Credit.",
+        "When a sale is saved, product stock is reduced by the sold quantities.",
+        "Partial payment is supported (paid amount < total amount) and remaining amount is tracked as outstanding.",
+        "For Credit mode (or partial payment), the UI requires selecting/creating a customer and associates the outstanding amount with that customer."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Implement Inventory Management with lightweight, local, rule-based/statistical prediction outputs per product: moving average sales rate, exponential smoothing, stock velocity (units/day), inventory aging (days in stock), expected stock-out date, suggested reorder quantity using Reorder Qty = (Avg Daily Sales × Lead Time) + Safety Stock − Current Stock, and dead stock detection. All predictions must be explainable in plain English (e.g., “This product sells ~3 units/day. Current stock may last ~5 days.”).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "3️⃣ Inventory Management (ML-Inspired, Not Heavy ML)\n\nML Logic MUST be:\n\nRule-based + statistical (not neural networks)\n\nImplement:\n\nMoving Average sales rate\n\nExponential smoothing\n\nStock velocity (units/day)\n\nInventory aging (days in stock)\n\nPredictions:\n\nExpected stock-out date\n\nSuggested reorder quantity\n\nDead stock detection\n\n📌 Explain predictions in plain language:\n\n“This product sells 3 units/day. Current stock will last 5 days.”\n\n🧠 ML LOGIC YOU MUST IMPLEMENT (FREE)\nInventory Prediction\n\nRolling average\n\nSeasonal weighting (optional)\n\nSafety stock formula\n\nReorder Formula\nReorder Qty = (Avg Daily Sales × Lead Time) + Safety Stock − Current Stock"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Each product detail page (or inventory insights view) shows: moving average daily sales, exponential smoothing estimate, and stock velocity computed from sales history.",
+        "App displays an estimated stock-out date based on the chosen sales-rate estimate and current stock.",
+        "App displays a suggested reorder quantity computed from the provided reorder formula, with configurable Lead Time and Safety Stock inputs (global defaults + overridable per product or per category).",
+        "Dead stock detection is implemented using a clear rule (e.g., no sales in N days and age > M days) and surfaces flagged products in a list.",
+        "Every prediction includes a plain-English explanation string showing the key numbers used (sales/day, stock, days remaining, lead time, safety stock).",
+        "No neural-network or black-box ML models are used."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Implement Customer Credit (Udhaar) management with a customer list and per-customer dashboard showing: total credit taken, total paid, outstanding amount, and average repayment delay. Implement a rule-based risk score computed as Risk Score = (Late Payments × weight1) + (Outstanding Days × weight2) + (Credit Frequency × weight3), and classify into Low / Medium / High risk with clear, configurable thresholds and weights.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "4️⃣ Customer Credit (Udhaar) Dashboard\n\nFor each customer:\n\nTotal credit taken\n\nTotal paid\n\nOutstanding amount\n\nAverage repayment delay\n\nSimple ML Logic:\n\nRisk score based on:\n\nLate payments\n\nCredit frequency\n\nOutstanding duration\n\nOutput:\n\nLow / Medium / High risk (rule-based)\n\nCustomer Risk Score\nRisk Score = \n  (Late Payments × weight1) +\n  (Outstanding Days × weight2) +\n  (Credit Frequency × weight3)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "User can create and edit customers (at minimum: name; optionally phone/notes).",
+        "Per-customer dashboard shows totals: credit taken, paid, outstanding, and average repayment delay based on recorded payments.",
+        "Risk score is computed from the specified formula using measurable definitions for late payments, outstanding days, and credit frequency; the app displays the computed score and the Low/Medium/High band.",
+        "Weights and thresholds are configurable in a simple settings screen (with sensible defaults).",
+        "Risk output includes a plain-English explanation of why the customer is classified as Low/Medium/High (e.g., late payments count, how long outstanding, frequency)."
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Add offline-capable voice input for common shop actions using free/open-source, offline-friendly speech-to-text and a rule/regex command parser. Support at least the example commands: “Sold 2 chips and 1 cigarette to Ramesh on credit” and “Add 20 packets of biscuit”. The app must show a confirmation UI summarizing the parsed intent before saving any data.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "5️⃣ Voice Recognition (FREE ONLY)\n\nUse:\n\nAndroid offline speech recognition\n\nVosk / Mozilla DeepSpeech (offline)\n\nVoice commands like:\n\n“Sold 2 chips and 1 cigarette to Ramesh on credit”\n\n“Add 20 packets of biscuit”\n\nProcess:\n\nSpeech → text\n\nRegex / rule parser\n\nConfirm before saving"
+        ]
+      },
+      "acceptanceCriteria": [
+        "User can start voice capture from the UI and obtain a text transcript without relying on paid APIs.",
+        "Command parser extracts structured intents for: (a) recording a sale with multiple items + quantities + customer + payment mode, and (b) stock addition/purchase intake with quantity + product.",
+        "Before any action is persisted, the UI displays a confirmation sheet/page with the parsed fields (items, quantities, customer, payment mode, totals) and requires explicit confirm/cancel.",
+        "If parsing fails or is ambiguous (unknown product/customer), the UI asks the user to resolve it (select from matches or create new) before confirmation.",
+        "A documented, testable “voice command grammar” is included in the project docs describing supported patterns and examples in English."
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "text": "Create simple, readable dashboards optimized for small screens (no heavy animations): (1) category-wise sales summary, (2) fast vs slow moving products, (3) inventory health indicator, and (4) credit exposure summary.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "6️⃣ Dashboards (Simple but Useful)\n\nCategory-wise sales\n\nFast vs slow moving products\n\nInventory health indicator\n\nCredit exposure summary\n\nNo fancy animations.\nReadable on small screens."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Dashboards render correctly on narrow mobile widths with readable typography and clear spacing.",
+        "Category-wise sales shows totals over a selectable time window (e.g., last 7/30/90 days).",
+        "Fast vs slow moving products uses the computed sales-rate metrics to rank products and surfaces a short list.",
+        "Inventory health indicator summarizes counts (e.g., low stock, stock-out risk soon, dead stock flagged) using simple visual cues (badges/bars) without animation-heavy components.",
+        "Credit exposure summary shows total outstanding, number of customers with outstanding balances, and a breakdown by risk band (Low/Medium/High)."
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "text": "Implement offline-first behavior: the app must remain usable without network connectivity for core operations (manage products, record sales, view dashboards, compute predictions). When connectivity/auth is available, sync local changes to the Motoko backend and pull remote updates. Provide clear UI status for offline/online and sync state, and define conflict handling rules.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "✅ Must work offline-first\n\n❌ No constant internet dependency"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Core flows (product/category CRUD, sales recording, customer/credit updates, dashboards) work while offline using local persistence.",
+        "UI shows offline/online indicator and last sync timestamp.",
+        "When returning online, the app syncs queued local operations to the backend and refreshes local state from backend.",
+        "Conflict handling is defined and implemented (e.g., last-write-wins with timestamps, or operation-based merge) and is documented for developers.",
+        "No paid cloud services are required for offline functionality."
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "text": "Add free export functionality for business data to CSV and PDF using open-source-only libraries. Exports must include at least: products/inventory list, sales history for a selected period, and customer credit/outstanding summary.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "Export: CSV / PDF (free libs)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "User can export products/inventory to CSV.",
+        "User can export sales (for a chosen date range) to CSV.",
+        "User can export customer credit summary to CSV.",
+        "User can export at least one PDF report (sales summary or credit summary) that is readable and includes date range and totals.",
+        "All export functionality works without paid APIs."
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "text": "Provide project documentation pages (in-app or repository docs) that include: feature list, database/data schema, ML formulas and explanations, voice command grammar, offline-first architecture overview, and an optional future cloud upgrade path that does not break the offline-first baseline.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "📦 FINAL DELIVERABLES\n\nYou must generate:\n\nFeature list\n\nDatabase schema\n\nML logic formulas\n\nVoice command grammar\n\nOffline-first architecture\n\nFuture upgrade path (optional cloud)"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Docs include a clear feature list matching implemented modules.",
+        "Docs define the persisted data schema (entities and fields) used by the app and backend.",
+        "Docs list ML metrics/formulas (moving average, exponential smoothing, safety stock, reorder formula, dead stock rule) and how explanations are generated in English.",
+        "Docs describe supported voice command patterns and how ambiguous inputs are handled.",
+        "Docs describe offline-first architecture, what is stored locally, what is synced, and conflict strategy.",
+        "Docs include an optional future upgrade path section (e.g., multi-device sync enhancements) while keeping offline-first as the baseline."
+      ]
+    },
+    {
+      "id": "REQ-10",
+      "text": "Apply a consistent, coherent visual theme suitable for a low-end-phone shopkeeper app (high-contrast, large tap targets, simple typography, neutral palette not dominated by blue/purple) and use it across all screens.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2"
+        ],
+        "quotes": [
+          "Readable on small screens."
+        ]
+      },
+      "acceptanceCriteria": [
+        "All primary screens use the same spacing, typography scale, and component styling.",
+        "Interactive elements meet mobile usability basics (large tap targets, clear focus/active states).",
+        "Theme avoids blue/purple as the dominant palette and maintains strong contrast for readability."
+      ]
+    }
+  ],
+  "constraints": [
+    "No paid APIs or paid tiers for any feature (voice, storage, analytics, etc.).",
+    "No heavy deep learning / neural network models; ML must be rule-based + statistical and explainable.",
+    "App must be offline-first and not require constant internet connectivity to function.",
+    "Use only free and open-source libraries.",
+    "Use English for any user-facing text in the app."
+  ],
+  "nonGoals": [
+    "Building a native Android (Kotlin) or Flutter application in this iteration (this build targets the provided React + Motoko template).",
+    "Using third-party cloud databases/services (e.g., Firebase, AWS) for core functionality.",
+    "Implementing black-box ML models or external ML inference APIs.",
+    "Adding fancy animations or graphics-heavy UI that reduces readability/performance on low-end devices."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

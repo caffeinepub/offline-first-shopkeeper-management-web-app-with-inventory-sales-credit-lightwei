@@ -1,0 +1,152 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-09T17:45:12.714Z",
+  "summary": "The diff adds a Motoko backend with data types for categories/products/sales/customers plus a new React UI scaffold with routes/pages for most requested modules. Category and product CRUD UIs and query hooks are present. However, many core requirements (offline-first local persistence + sync/conflicts, sales partial payments/credit linkage, customer credit dashboards/risk scoring, inventory ML calculations + explanations, offline voice STT + confirmation, and actual CSV/PDF export implementations) are not evidenced and several pages are placeholders/static content.",
+  "missing_requirements": [
+    {
+      "id": "REQ-1",
+      "requirement": "Product form includes current stock quantity and purchase date entry/history; deleting a category with products is explicitly handled (blocked or reassignment) with consistent behavior.",
+      "reason": "The Products UI form shows name/category/costPrice/sellingPrice/supplier but no stock quantity field and no purchase date entry; category deletion UI does not show any explicit handling for categories that still have products (it directly calls deleteCategory).",
+      "evidence": [
+        "frontend/src/pages/ProductsPage.tsx",
+        "frontend/src/pages/CategoriesPage.tsx",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "requirement": "Support partial payments (paid amount < total) and track outstanding; require selecting/creating a customer for Credit mode or partial payment; saving a sale decrements product stock and records payment status.",
+      "reason": "New sale UI shows payment mode and customer dialog for credit, but no paid-amount/partial-payment inputs or outstanding tracking are evidenced; the backend types include PaymentStatus and customer link, but the actual record-sale logic and stock decrement are not shown in the visible diff, and SalesHistory is a placeholder.",
+      "evidence": [
+        "frontend/src/pages/NewSalePage.tsx",
+        "frontend/src/pages/SalesHistoryPage.tsx",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "requirement": "Compute and display per-product explainable inventory metrics (moving average, exponential smoothing, stock velocity, inventory aging, expected stock-out date, reorder quantity with configurable lead time/safety stock, and dead stock detection list).",
+      "reason": "InventoryInsightsPage content is static (shows zeros and explanatory text) and ProductDetailPage (truncated) does not evidence computed metrics/explanations; no code is shown computing moving averages, exponential smoothing, aging, stock-out dates, reorder quantity, or dead-stock lists from sales history.",
+      "evidence": [
+        "frontend/src/pages/InventoryInsightsPage.tsx",
+        "frontend/src/pages/ProductDetailPage.tsx",
+        "frontend/src/pages/SettingsPage.tsx",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "requirement": "Customer credit management with customer CRUD, per-customer dashboard (credit taken/paid/outstanding/avg repayment delay), rule-based risk score with configurable weights/thresholds, and plain-English explanation.",
+      "reason": "CustomersPage and CustomerDetailPage are placeholders with no list/dashboard data or editing; SettingsPage includes weights inputs but does not show persistence or thresholds, and no risk computation/explanation is evidenced in UI or backend logic (only customer fields exist in types).",
+      "evidence": [
+        "frontend/src/pages/CustomersPage.tsx",
+        "frontend/src/pages/CustomerDetailPage.tsx",
+        "frontend/src/pages/SettingsPage.tsx",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "requirement": "Offline-capable voice input using offline-friendly open-source STT, regex/rule command parser for the example commands, and a confirmation UI before persisting; ambiguity resolution; documented voice command grammar.",
+      "reason": "VoiceCommandPage implementation is not shown; no evidence of STT library integration, parsing/intent extraction, confirmation UI, or ambiguity resolution logic. Docs page mentions voice commands but the grammar detail is truncated and not shown as testable documentation.",
+      "evidence": [
+        "frontend/src/App.tsx",
+        "frontend/src/pages/DocsPage.tsx"
+      ]
+    },
+    {
+      "id": "REQ-6",
+      "requirement": "Dashboards: category-wise sales summary with selectable time window; fast vs slow movers using computed metrics; inventory health indicator; credit exposure summary with risk-band breakdown.",
+      "reason": "DashboardPage currently shows category count plus hardcoded zeros for sales/customers/low stock and quick links; no category-wise sales totals, time window selector, fast/slow ranking, inventory health counts driven by computed metrics, or credit exposure/risk band breakdown are evidenced.",
+      "evidence": [
+        "frontend/src/pages/DashboardPage.tsx",
+        "frontend/src/pages/InventoryInsightsPage.tsx"
+      ]
+    },
+    {
+      "id": "REQ-7",
+      "requirement": "Offline-first local persistence for core flows, queued sync to Motoko when online, last sync timestamp tied to real sync, and documented/implemented conflict handling rules.",
+      "reason": "SyncStatusBar only reflects navigator.onLine and sets lastSync to current time when online+authenticated; no evidence of local persistence (IndexedDB/localStorage data layer), queued operations, backend sync reconciliation, or conflict handling/documentation beyond generic statements.",
+      "evidence": [
+        "frontend/src/components/SyncStatusBar.tsx",
+        "frontend/src/pages/DocsPage.tsx",
+        "frontend/src/hooks/useActor.ts"
+      ]
+    },
+    {
+      "id": "REQ-8",
+      "requirement": "Actual CSV and PDF export functionality implemented locally using open-source libraries (products/inventory CSV, sales date-range CSV, customer credit CSV, and at least one PDF report).",
+      "reason": "ExportsPage contains only buttons with no handlers or export generation logic; no evidence of CSV/PDF library usage or date-range selection for sales export.",
+      "evidence": [
+        "frontend/src/pages/ExportsPage.tsx"
+      ]
+    },
+    {
+      "id": "REQ-9",
+      "requirement": "Documentation includes data schema, ML formulas and explanation-generation approach, voice command grammar, offline-first architecture with what is stored/synced and conflict strategy, and optional future upgrade path.",
+      "reason": "DocsPage provides high-level FAQ-style descriptions; the diff does not evidence a concrete schema section, detailed voice grammar, conflict strategy, or future upgrade path. Content is also truncated, so required sections are not reliably present.",
+      "evidence": [
+        "frontend/src/pages/DocsPage.tsx"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Internet Identity authentication flow and user profile management (get/save caller profile).",
+      "reason": "The BuildRequest does not ask for authentication/Internet Identity or user profile features; the diff introduces an auth provider and profile queries/mutations.",
+      "evidence": [
+        "frontend/src/hooks/useInternetIdentity.ts",
+        "frontend/src/hooks/useQueries.ts",
+        "backend/main.mo",
+        "frontend/src/App.tsx"
+      ]
+    },
+    {
+      "description": "Admin-only authorization model with secret admin token initialization and access-control mixins.",
+      "reason": "The BuildRequest does not require role-based access control or admin token bootstrap; it is added and even restricts category CRUD to admins in backend code.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useActor.ts"
+      ]
+    },
+    {
+      "description": "Dark mode/theming infrastructure via next-themes ThemeProvider.",
+      "reason": "REQ-10 asks for a consistent visual theme, but does not request dark mode support or next-themes integration specifically.",
+      "evidence": [
+        "frontend/src/App.tsx"
+      ]
+    }
+  ],
+  "confidence": 0.62,
+  "changed_files": [
+    "all_files_summary.json",
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/index.css",
+    "frontend/index.html",
+    "frontend/src/App.tsx",
+    "frontend/src/components/SyncStatusBar.tsx",
+    "frontend/src/hooks/useActor.ts",
+    "frontend/src/hooks/useInternetIdentity.ts",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/index.css",
+    "frontend/src/main.tsx",
+    "frontend/src/pages/CategoriesPage.tsx",
+    "frontend/src/pages/CustomerDetailPage.tsx",
+    "frontend/src/pages/CustomersPage.tsx",
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/pages/DocsPage.tsx",
+    "frontend/src/pages/ExportsPage.tsx",
+    "frontend/src/pages/InventoryInsightsPage.tsx",
+    "frontend/src/pages/NewSalePage.tsx",
+    "frontend/src/pages/ProductDetailPage.tsx",
+    "frontend/src/pages/ProductsPage.tsx",
+    "frontend/src/pages/SalesHistoryPage.tsx",
+    "frontend/src/pages/SettingsPage.tsx",
+    "frontend/src/pages/VoiceCommandPage.tsx",
+    "frontend/src/utils/urlParams.ts",
+    "frontend/tailwind.config.js",
+    "project_state.json"
+  ]
+}
